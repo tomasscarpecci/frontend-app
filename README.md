@@ -1,5 +1,14 @@
 # FrontendApp
 
+Frontend del Trabajo Práctico de Desarrollo de Software (UTN FRRo — Portal de Noticias Comparativo).
+
+## Documentación
+* **Documentación del frontend:** [docs/README.md](./docs/README.md)
+* **Repositorio principal y propuesta:** [DSW-2024_COM305_SCARPECCI-VUELTA-AQUILANTE](https://github.com/tomasscarpecci/DSW-2024_COM305_SCARPECCI-VUELTA-AQUILANTE)
+* **Backend:** [backend-app](https://github.com/tomasscarpecci/backend-app)
+
+---
+
 This project was generated with [Angular CLI](https://github.com/angular/angular-cli) version 18.0.6.
 
 ## Development server
