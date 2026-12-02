@@ -1,23 +1,27 @@
-import { Component, OnInit } from '@angular/core';
-import { EditorialsService } from '../editorials.service.js';
+﻿import { Component, OnInit } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
+import { EditorialsService } from '../editorials.service';
 import { ActivatedRoute } from '@angular/router';
 
 @Component({
   selector: 'app-editorials',
+  standalone: true,
+  imports: [CommonModule, FormsModule],
   templateUrl: './editorials.component.html',
   styleUrl: './editorials.component.css'
 })
 export class EditorialsComponent implements OnInit {
-  editoriales:any = [];
+  editoriales: any = [];
   editingEditorial: any = null;
-  Edit = { nombreFantasia: '', cuil: '', razonSocial: ''}
-  
+  Edit = { nombreFantasia: '', cuil: '', razonSocial: '' };
+
   constructor(private service: EditorialsService, private route: ActivatedRoute) { }
 
-  ngOnInit(): void{
+  ngOnInit(): void {
   }
 
-  loadEditorials(){
+  loadEditorials() {
     this.service.getEditorials().subscribe(response => this.editoriales = response.editoriales);
   }
 
@@ -35,7 +39,6 @@ export class EditorialsComponent implements OnInit {
         console.error("Error al eliminar la editorial:", err);
       }
     });
-
   }
 
   createEditorial() {
@@ -45,14 +48,13 @@ export class EditorialsComponent implements OnInit {
     }, error => {
       console.error('Error al crear editorial:', error);
     });
+  }
 
-}
-
-startEditingEditorial(editorialItem: any) {
+  startEditingEditorial(editorialItem: any) {
     this.editingEditorial = { ...editorialItem };
   }
 
-updateEditorial() {
+  updateEditorial() {
     if (!this.editingEditorial?.id) {
       return;
     }
@@ -73,5 +75,4 @@ updateEditorial() {
   cancelEditingEditorial() {
     this.editingEditorial = null;
   }
-
 }

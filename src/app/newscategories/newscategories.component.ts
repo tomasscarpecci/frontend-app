@@ -1,41 +1,45 @@
-import { Component, OnInit } from '@angular/core';
-import { NewscategoriesService } from '../newscategories.service.js';
+﻿import { Component, OnInit } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
+import { NewscategoriesService } from '../newscategories.service';
 import { ActivatedRoute } from '@angular/router';
 
 @Component({
   selector: 'app-newscategories',
+  standalone: true,
+  imports: [CommonModule, FormsModule],
   templateUrl: './newscategories.component.html',
   styleUrl: './newscategories.component.css'
 })
 export class NewscategoriesComponent implements OnInit {
-  categories:any = [];
+  categories: any = [];
   editingCategory: any = null;
   catNew = { name: '' };
-  
+
   constructor(private service: NewscategoriesService, private route: ActivatedRoute) { }
 
-  ngOnInit(): void{
+  ngOnInit(): void {
   }
 
-  loadNewscategories(){
+  loadNewscategories() {
     this.service.getNewscategories().subscribe(response => this.categories = response.categories);
   }
 
   deleteNewscategory(id: string) {
-  if (!id) {
-    console.error("Error: ID no válido");
-    return;
-  }
-  this.service.deleteNewCategory(id).subscribe({
-    next: () => {
-      console.log(`Noticia con ID ${id} eliminada`);
-      this.loadNewscategories();
-    },
-    error: (err) => {
-      console.error("Error al eliminar la categoria:", err);
+    if (!id) {
+      console.error("Error: ID no válido");
+      return;
     }
-  });
-}
+    this.service.deleteNewCategory(id).subscribe({
+      next: () => {
+        console.log(`Categoría con ID ${id} eliminada`);
+        this.loadNewscategories();
+      },
+      error: (err) => {
+        console.error("Error al eliminar la categoria:", err);
+      }
+    });
+  }
 
   createNewsCategory() {
     const name = this.catNew.name?.trim();
@@ -72,6 +76,4 @@ export class NewscategoriesComponent implements OnInit {
   cancelEditingCategory() {
     this.editingCategory = null;
   }
-
-
 }
