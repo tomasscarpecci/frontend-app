@@ -53,7 +53,15 @@ startEditingEditorial(editorialItem: any) {
   }
 
 updateEditorial() {
-    this.service.updateEditorial(this.editingEditorial.id, this.editingEditorial).subscribe(response => {
+    if (!this.editingEditorial?.id) {
+      return;
+    }
+    const payload = {
+      nombreFantasia: this.editingEditorial.nombreFantasia,
+      cuil: this.editingEditorial.cuil,
+      razonSocial: this.editingEditorial.razonSocial
+    };
+    this.service.updateEditorial(this.editingEditorial.id, payload).subscribe(response => {
       console.log('Editorial actualizada:', response);
       this.loadEditorials();
       this.editingEditorial = null;

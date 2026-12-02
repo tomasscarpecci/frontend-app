@@ -38,8 +38,13 @@ export class NewscategoriesComponent implements OnInit {
 }
 
   createNewsCategory() {
-    this.service.createNewCategory(this.catNew).subscribe(response => {
+    const name = this.catNew.name?.trim();
+    if (!name) {
+      return;
+    }
+    this.service.createNewCategory({ name }).subscribe(response => {
       console.log('Categoria creada:', response);
+      this.catNew = { name: '' };
       this.loadNewscategories();
     }, error => {
       console.error('Error al crear categoria:', error);
@@ -51,7 +56,11 @@ export class NewscategoriesComponent implements OnInit {
   }
 
   updateNewsCategory() {
-    this.service.updateNewCategory(this.editingCategory.id, this.editingCategory).subscribe(response => {
+    if (!this.editingCategory?.id) {
+      return;
+    }
+    const payload = { name: this.editingCategory.name?.trim() };
+    this.service.updateNewCategory(this.editingCategory.id, payload).subscribe(response => {
       console.log('Categoria actualizada:', response);
       this.loadNewscategories();
       this.editingCategory = null;
