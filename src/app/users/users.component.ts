@@ -1,22 +1,26 @@
-import { Component, OnInit } from '@angular/core';
-import { UsersService } from '../users.service.js';
+﻿import { Component, OnInit } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
+import { UsersService } from '../users.service';
 import { ActivatedRoute } from '@angular/router';
 
 @Component({
   selector: 'app-users',
+  standalone: true,
+  imports: [CommonModule, FormsModule],
   templateUrl: './users.component.html',
   styleUrl: './users.component.css'
 })
 export class UsersComponent implements OnInit {
-  data:any = [];
-  Use = { Nombre: '', Apellido: '', Mail: '', Clave: '' }
+  data: any = [];
+  Use = { Nombre: '', Apellido: '', Mail: '', Clave: '' };
 
   constructor(private service: UsersService, private route: ActivatedRoute) { }
 
-  ngOnInit(): void{
+  ngOnInit(): void {
   }
 
-  loadUsers(){
+  loadUsers() {
     this.service.getUsers().subscribe(response => this.data = response.data);
   }
 
@@ -34,7 +38,6 @@ export class UsersComponent implements OnInit {
         console.error("Error al eliminar el usuario:", err);
       }
     });
-
   }
 
   createUser() {
@@ -44,7 +47,5 @@ export class UsersComponent implements OnInit {
     }, error => {
       console.error('Error al crear usuario:', error);
     });
-
-}
-
+  }
 }
