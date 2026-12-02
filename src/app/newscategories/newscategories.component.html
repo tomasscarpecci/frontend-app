@@ -18,3 +18,5 @@
 <form (submit)="createNewsCategory(); $event.preventDefault()">
   <label>Nombre de categoria:</label>
   <input type="text" [(ngModel)]="catNew.name" name="name" required>
+  <button type="submit">Crear Categoria</button>
+</form>
