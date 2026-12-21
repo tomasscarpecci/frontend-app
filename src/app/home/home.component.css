@@ -1,0 +1,63 @@
+.home-hero {
+  padding: 1.5rem 0 2rem;
+}
+
+.home-eyebrow {
+  margin: 0 0 0.5rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #1565c0;
+}
+
+.home-hero h1 {
+  margin: 0 0 0.75rem;
+  font-size: clamp(1.6rem, 4vw, 2.35rem);
+  line-height: 1.2;
+  font-weight: 500;
+}
+
+.home-subtitle {
+  margin: 0 0 1.25rem;
+  max-width: 62ch;
+  color: #455a64;
+  line-height: 1.5;
+}
+
+.home-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.home-sections {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1rem;
+}
+
+.section-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.section-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #1565c0;
+}
+
+@media (min-width: 768px) {
+  .home-sections {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1200px) {
+  .home-sections {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}

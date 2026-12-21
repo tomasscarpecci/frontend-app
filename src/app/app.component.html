@@ -1,1 +1,50 @@
-<router-outlet></router-outlet>
+<mat-sidenav-container class="app-shell">
+  <mat-sidenav #drawer mode="over" class="mobile-drawer" aria-label="Menú móvil">
+    <div class="drawer-header">Portal de Noticias</div>
+    <nav aria-label="Navegación móvil">
+      <mat-nav-list>
+        @for (link of navLinks; track link.route) {
+        <a mat-list-item [routerLink]="link.route" routerLinkActive="drawer-active"
+          [routerLinkActiveOptions]="{ exact: link.exact }" (click)="drawer.close()">
+          <mat-icon matListItemIcon>{{ link.icon }}</mat-icon>
+          <span matListItemTitle>{{ link.label }}</span>
+        </a>
+        }
+      </mat-nav-list>
+    </nav>
+  </mat-sidenav>
+
+  <mat-sidenav-content class="shell-content">
+    <header class="app-header">
+      <mat-toolbar class="app-toolbar">
+        <button mat-icon-button type="button" class="menu-toggle" (click)="drawer.toggle()"
+          aria-label="Abrir menú de navegación">
+          <mat-icon>menu</mat-icon>
+        </button>
+
+        <a class="brand-link" routerLink="/">Portal de Noticias</a>
+
+        <nav class="desktop-nav" aria-label="Navegación principal">
+          @for (link of navLinks; track link.route) {
+          <a mat-button [routerLink]="link.route" routerLinkActive="nav-active"
+            [routerLinkActiveOptions]="{ exact: link.exact }">
+            {{ link.label }}
+          </a>
+          }
+        </nav>
+      </mat-toolbar>
+    </header>
+
+    <main class="app-main">
+      <div class="app-container">
+        <router-outlet></router-outlet>
+      </div>
+    </main>
+
+    <footer class="app-footer">
+      <div class="app-container">
+        <span>Portal de Noticias Comparativo — UTN FRRo · Desarrollo de Software</span>
+      </div>
+    </footer>
+  </mat-sidenav-content>
+</mat-sidenav-container>

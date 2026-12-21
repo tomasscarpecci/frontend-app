@@ -1,12 +1,15 @@
 ﻿import { Routes } from '@angular/router';
+import { HomeComponent } from './home/home.component';
 import { NewsComponent } from './news/news.component';
 import { EditorialsComponent } from './editorials/editorials.component';
 import { NewscategoriesComponent } from './newscategories/newscategories.component';
 import { UsersComponent } from './users/users.component';
 
 export const routes: Routes = [
+  { path: '', component: HomeComponent, pathMatch: 'full' },
   { path: 'editorial', component: EditorialsComponent },
   { path: 'newscategories', component: NewscategoriesComponent },
   { path: 'users', component: UsersComponent },
   { path: 'news', component: NewsComponent },
+  { path: '**', redirectTo: '' }
 ];

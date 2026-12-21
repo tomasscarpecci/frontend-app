@@ -1,0 +1,37 @@
+<section class="home-hero">
+  <p class="home-eyebrow">Portal de Noticias Comparativo</p>
+  <h1>Todas las miradas sobre un mismo hecho</h1>
+  <p class="home-subtitle">
+    Leé notas completas, compará perspectivas de distintas editoriales y organizá tus lecturas desde un solo lugar.
+  </p>
+  <div class="home-actions">
+    <a mat-flat-button color="primary" routerLink="/news">
+      <mat-icon>newspaper</mat-icon>
+      Explorar noticias
+    </a>
+    <a mat-stroked-button routerLink="/editorial">
+      <mat-icon>apartment</mat-icon>
+      Ver editoriales
+    </a>
+  </div>
+</section>
+
+<section class="home-sections" aria-label="Secciones principales">
+  @for (section of sections; track section.route) {
+  <mat-card class="section-card" appearance="outlined">
+    <mat-card-header>
+      <mat-icon mat-card-avatar class="section-icon" aria-hidden="true">{{ section.icon }}</mat-icon>
+      <mat-card-title>{{ section.title }}</mat-card-title>
+    </mat-card-header>
+    <mat-card-content>
+      <p>{{ section.description }}</p>
+    </mat-card-content>
+    <mat-card-actions>
+      <a mat-button color="primary" [routerLink]="section.route">
+        {{ section.cta }}
+        <mat-icon iconPositionEnd>arrow_forward</mat-icon>
+      </a>
+    </mat-card-actions>
+  </mat-card>
+  }
+</section>

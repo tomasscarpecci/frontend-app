@@ -1,0 +1,83 @@
+.app-shell {
+  min-height: 100vh;
+}
+
+.shell-content {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+.app-toolbar {
+  --mat-toolbar-container-background-color: #1565c0;
+  --mat-toolbar-container-text-color: #ffffff;
+  gap: 0.5rem;
+}
+
+.brand-link {
+  color: inherit;
+  text-decoration: none;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.desktop-nav {
+  display: none;
+  margin-left: auto;
+  gap: 0.25rem;
+}
+
+.desktop-nav a {
+  color: inherit;
+}
+
+.nav-active {
+  background-color: rgba(255, 255, 255, 0.18);
+}
+
+.mobile-drawer {
+  width: 260px;
+}
+
+.drawer-header {
+  padding: 1rem 1rem 0.5rem;
+  font-size: 1rem;
+  font-weight: 500;
+  color: #1565c0;
+}
+
+.drawer-active {
+  background-color: rgba(21, 101, 192, 0.12);
+}
+
+.app-main {
+  flex: 1 0 auto;
+  padding: 1.25rem 0 2rem;
+}
+
+.app-container {
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 1rem;
+  box-sizing: border-box;
+}
+
+.app-footer {
+  border-top: 1px solid #e0e0e0;
+  padding: 1rem 0;
+  font-size: 0.875rem;
+  color: #546e7a;
+  background-color: #fafafa;
+}
+
+@media (min-width: 768px) {
+  .menu-toggle {
+    display: none;
+  }
+
+  .desktop-nav {
+    display: flex;
+    align-items: center;
+  }
+}
