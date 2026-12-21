@@ -1,0 +1,53 @@
+import { Component } from '@angular/core';
+import { RouterLink } from '@angular/router';
+import { MatButtonModule } from '@angular/material/button';
+import { MatCardModule } from '@angular/material/card';
+import { MatIconModule } from '@angular/material/icon';
+
+interface QuickSection {
+  title: string;
+  description: string;
+  route: string;
+  icon: string;
+  cta: string;
+}
+
+@Component({
+  selector: 'app-home',
+  standalone: true,
+  imports: [RouterLink, MatCardModule, MatButtonModule, MatIconModule],
+  templateUrl: './home.component.html',
+  styleUrl: './home.component.css'
+})
+export class HomeComponent {
+  readonly sections: QuickSection[] = [
+    {
+      title: 'Noticias',
+      description: 'Explorá, creá y administrá las noticias del portal.',
+      route: '/news',
+      icon: 'newspaper',
+      cta: 'Ir a Noticias'
+    },
+    {
+      title: 'Editoriales',
+      description: 'Consultá y gestioná los medios y editoriales registrados.',
+      route: '/editorial',
+      icon: 'apartment',
+      cta: 'Ir a Editoriales'
+    },
+    {
+      title: 'Categorías',
+      description: 'Organizá las temáticas de clasificación de las notas.',
+      route: '/newscategories',
+      icon: 'category',
+      cta: 'Ir a Categorías'
+    },
+    {
+      title: 'Usuarios',
+      description: 'Administrá los usuarios e intereses registrados en el portal.',
+      route: '/users',
+      icon: 'group',
+      cta: 'Ir a Usuarios'
+    }
+  ];
+}
