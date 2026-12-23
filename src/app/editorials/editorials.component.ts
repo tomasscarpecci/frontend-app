@@ -1,4 +1,4 @@
-﻿import { Component, OnInit } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { EditorialsService } from '../editorials.service';
@@ -22,7 +22,14 @@ export class EditorialsComponent implements OnInit {
   }
 
   loadEditorials() {
-    this.service.getEditorials().subscribe(response => this.editoriales = response.editoriales);
+    this.service.getEditorials().subscribe({
+      next: (response) => {
+        this.editoriales = response.data ?? [];
+      },
+      error: (err) => {
+        console.error("Error al cargar editoriales:", err);
+      }
+    });
   }
 
   deleteEditorial(id: string) {
