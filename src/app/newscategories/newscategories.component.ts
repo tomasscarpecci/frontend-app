@@ -1,4 +1,4 @@
-﻿import { Component, OnInit } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { NewscategoriesService } from '../newscategories.service';
@@ -22,7 +22,14 @@ export class NewscategoriesComponent implements OnInit {
   }
 
   loadNewscategories() {
-    this.service.getNewscategories().subscribe(response => this.categories = response.categories);
+    this.service.getNewscategories().subscribe({
+      next: (response) => {
+        this.categories = response.data ?? [];
+      },
+      error: (err) => {
+        console.error("Error al cargar categorías:", err);
+      }
+    });
   }
 
   deleteNewscategory(id: string) {

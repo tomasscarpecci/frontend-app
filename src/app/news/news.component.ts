@@ -1,4 +1,4 @@
-﻿import { Component, OnInit } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { NewsService } from '../news.service';
@@ -25,7 +25,7 @@ export class NewsComponent implements OnInit {
   loadNews() {
     this.service.getNews().subscribe({
       next: (response) => {
-        this.news = response.news;
+        this.news = response.data ?? [];
       },
       error: (err) => {
         console.error("Error al cargar noticias:", err);
@@ -63,9 +63,16 @@ export class NewsComponent implements OnInit {
   }
 
   updateNew() {
-    if (!this.editingNews) return;
+    if (!this.editingNews?.id) return;
 
-    this.service.updateNew(this.editingNews.id, this.editingNews).subscribe(response => {
+    const payload = {
+      titulo: this.editingNews.titulo,
+      contenido: this.editingNews.contenido,
+      fechaPublicacion: this.editingNews.fechaPublicacion,
+      fechaCreacion: this.editingNews.fechaCreacion
+    };
+
+    this.service.updateNew(this.editingNews.id, payload).subscribe(response => {
       console.log('Noticia actualizada:', response);
       this.loadNews();
       this.editingNews = null;
