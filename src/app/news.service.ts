@@ -1,33 +1,46 @@
-import { HttpClient } from '@angular/common/http';
+﻿import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { environment } from '../environments/environment';
+import {
+  ApiResponse,
+  CreateNewsDto,
+  News,
+  NewsFilter,
+  UpdateNewsDto,
+} from './core/models';
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class NewsService {
-
   readonly baseUrl = environment.apiUrl;
-  constructor(private http: HttpClient) { }
 
-  getNews() {
-    const url = `${this.baseUrl}/api/news`;
-    return this.http.get<any>(url);
+  constructor(private http: HttpClient) {}
+
+  getNews(filters?: NewsFilter): Observable<ApiResponse<News[]>> {
+    let params = new HttpParams();
+    if (filters?.category) params = params.set('category', filters.category);
+    if (filters?.editorial) params = params.set('editorial', filters.editorial);
+    if (filters?.tag) params = params.set('tag', filters.tag);
+    if (filters?.search) params = params.set('search', filters.search);
+
+    return this.http.get<ApiResponse<News[]>>(`${this.baseUrl}/api/news`, { params });
   }
 
-  deleteNew(id: string) {
-    const url = `${this.baseUrl}/api/news/${id}`;
-    return this.http.delete<any>(url);
+  getNewById(id: string): Observable<ApiResponse<News>> {
+    return this.http.get<ApiResponse<News>>(`${this.baseUrl}/api/news/${id}`);
   }
 
-  createNew(newsData: any) {
-    const url = `${this.baseUrl}/api/news`;
-    return this.http.post<any>(url, newsData);
+  createNew(newsData: CreateNewsDto): Observable<ApiResponse<News>> {
+    return this.http.post<ApiResponse<News>>(`${this.baseUrl}/api/news`, newsData);
   }
 
-  updateNew(id: string, newsData: any) {
-    const url = `${this.baseUrl}/api/news/${id}`;
-    return this.http.put<any>(url, newsData);
+  updateNew(id: string, newsData: UpdateNewsDto): Observable<ApiResponse<News>> {
+    return this.http.put<ApiResponse<News>>(`${this.baseUrl}/api/news/${id}`, newsData);
+  }
+
+  deleteNew(id: string): Observable<ApiResponse<null>> {
+    return this.http.delete<ApiResponse<null>>(`${this.baseUrl}/api/news/${id}`);
   }
 }

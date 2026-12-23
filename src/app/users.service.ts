@@ -1,27 +1,39 @@
-import { HttpClient } from '@angular/common/http';
+﻿import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
+import { Observable } from 'rxjs';
 import { environment } from '../environments/environment';
+import {
+  ApiResponse,
+  CreateUserDto,
+  UpdateUserDto,
+  User,
+} from './core/models';
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class UsersService {
-
   readonly baseUrl = environment.apiUrl;
-  constructor(private http: HttpClient) { }
 
-  getUsers() {
-    const url = `${this.baseUrl}/api/users`;
-    return this.http.get<any>(url);
+  constructor(private http: HttpClient) {}
+
+  getUsers(): Observable<ApiResponse<User[]>> {
+    return this.http.get<ApiResponse<User[]>>(`${this.baseUrl}/api/users`);
   }
 
-  deleteUser(id: string) {
-    const url = `${this.baseUrl}/api/users/${id}`;
-    return this.http.delete<any>(url);
+  getUserById(id: string): Observable<ApiResponse<User>> {
+    return this.http.get<ApiResponse<User>>(`${this.baseUrl}/api/users/${id}`);
   }
 
-  createUser(userData: any) {
-    const url = `${this.baseUrl}/api/users`;
-    return this.http.post<any>(url, userData);
+  createUser(userData: CreateUserDto): Observable<ApiResponse<User>> {
+    return this.http.post<ApiResponse<User>>(`${this.baseUrl}/api/users`, userData);
+  }
+
+  updateUser(id: string, userData: UpdateUserDto): Observable<ApiResponse<User>> {
+    return this.http.put<ApiResponse<User>>(`${this.baseUrl}/api/users/${id}`, userData);
+  }
+
+  deleteUser(id: string): Observable<ApiResponse<null>> {
+    return this.http.delete<ApiResponse<null>>(`${this.baseUrl}/api/users/${id}`);
   }
 }
