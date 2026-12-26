@@ -1,0 +1,49 @@
+:host {
+  display: block;
+}
+
+.filter-bar {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.75rem;
+  align-items: center;
+}
+
+.filter-bar__field {
+  width: 100%;
+}
+
+.filter-bar__actions {
+  display: flex;
+  justify-content: stretch;
+}
+
+.filter-bar__clear {
+  width: 100%;
+  min-height: 44px;
+}
+
+@media (min-width: 600px) {
+  .filter-bar {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .filter-bar__actions {
+    grid-column: 1 / -1;
+    justify-content: flex-end;
+  }
+
+  .filter-bar__clear {
+    width: auto;
+  }
+}
+
+@media (min-width: 960px) {
+  .filter-bar {
+    grid-template-columns: minmax(12rem, 1.5fr) repeat(3, minmax(9rem, 1fr)) auto;
+  }
+
+  .filter-bar__actions {
+    grid-column: auto;
+  }
+}

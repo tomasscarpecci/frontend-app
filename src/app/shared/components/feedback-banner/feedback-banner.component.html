@@ -1,0 +1,43 @@
+<section
+  class="feedback-banner"
+  [class]="'feedback-banner feedback-banner--' + variant"
+  [attr.role]="ariaRole"
+  [attr.aria-live]="ariaLive"
+  aria-atomic="true"
+>
+  <mat-icon class="feedback-banner__icon" aria-hidden="true">
+    {{ iconName }}
+  </mat-icon>
+
+  <div class="feedback-banner__content">
+    <p class="feedback-banner__message">{{ message }}</p>
+    @if (detail) {
+      <p class="feedback-banner__detail">{{ detail }}</p>
+    }
+    @if (retryLabel) {
+      <div class="feedback-banner__actions">
+        <button
+          mat-stroked-button
+          type="button"
+          class="feedback-banner__retry"
+          (click)="onRetry()"
+        >
+          <mat-icon aria-hidden="true">refresh</mat-icon>
+          <span>{{ retryLabel }}</span>
+        </button>
+      </div>
+    }
+  </div>
+
+  @if (dismissible) {
+    <button
+      mat-icon-button
+      type="button"
+      class="feedback-banner__dismiss"
+      aria-label="Cerrar aviso"
+      (click)="onDismiss()"
+    >
+      <mat-icon aria-hidden="true">close</mat-icon>
+    </button>
+  }
+</section>
