@@ -1,19 +1,19 @@
-﻿export interface User {
+import type { Category } from './category.model';
+
+export interface User {
   id: string;
   Nombre: string;
-  Apellido?: string;
+  Apellido: string;
   Mail: string;
-  Rol?: string;
+  newscategories?: Array<Category | string>;
 }
 
 export interface CreateUserDto {
   Nombre: string;
-  Apellido?: string;
+  Apellido: string;
   Mail: string;
   Clave: string;
-  Rol?: string;
+  newscategories?: string[];
 }
 
-export type UpdateUserDto = Partial<Omit<CreateUserDto, 'Clave'>> & {
-  Clave?: string;
-};
+export type UpdateUserDto = Partial<CreateUserDto>;

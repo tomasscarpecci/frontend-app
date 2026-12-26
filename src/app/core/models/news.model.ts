@@ -1,6 +1,6 @@
-﻿import { Category } from './category.model';
-import { Editorial } from './editorial.model';
-import { Tag } from './tag.model';
+import type { Category } from './category.model';
+import type { Editorial } from './editorial.model';
+import type { Tag } from './tag.model';
 
 export interface News {
   id: string;
@@ -8,8 +8,8 @@ export interface News {
   contenido: string;
   resumen?: string;
   imagenUrl?: string;
-  fechaPublicacion: string | Date;
-  fechaCreacion?: string | Date;
+  fechaPublicacion: string;
+  fechaCreacion: string;
   category?: Category | string;
   editorial?: Editorial | string;
   tags?: Array<Tag | string>;
@@ -21,7 +21,7 @@ export interface CreateNewsDto {
   resumen?: string;
   imagenUrl?: string;
   fechaPublicacion: string | Date;
-  fechaCreacion?: string | Date;
+  fechaCreacion: string | Date;
   category?: string;
   editorial?: string;
   tags?: string[];

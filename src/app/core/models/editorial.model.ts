@@ -1,10 +1,18 @@
-﻿export interface Editorial {
+import type { News } from './news.model';
+
+export interface Editorial {
   id: string;
+  nombreFantasia: string;
+  cuil: string;
   razonSocial: string;
-  cuit?: string;
-  email?: string;
-  telefono?: string;
+  news?: Array<News | string>;
 }
 
-export type CreateEditorialDto = Omit<Editorial, 'id'>;
+export interface CreateEditorialDto {
+  nombreFantasia: string;
+  cuil: string;
+  razonSocial: string;
+  news?: string[];
+}
+
 export type UpdateEditorialDto = Partial<CreateEditorialDto>;
