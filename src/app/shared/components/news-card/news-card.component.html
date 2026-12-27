@@ -1,0 +1,91 @@
+<mat-card
+  class="news-card"
+  appearance="outlined"
+  tabindex="0"
+  role="article"
+  [attr.aria-label]="news.titulo"
+  (click)="onSelect()"
+  (keydown.enter)="onSelect()"
+  (keydown.space)="$event.preventDefault(); onSelect()"
+>
+  <div class="news-card__media">
+    @if (hasValidImage) {
+      <img
+        class="news-card__image"
+        [src]="news.imagenUrl"
+        [alt]="news.titulo"
+        loading="lazy"
+        (error)="onImageError()"
+      />
+    } @else {
+      <div class="news-card__placeholder" aria-hidden="true">
+        <mat-icon>newspaper</mat-icon>
+      </div>
+    }
+  </div>
+
+  <mat-card-content class="news-card__body">
+    <div class="news-card__meta">
+      @if (categoryLabel) {
+        <span class="news-card__category">{{ categoryLabel }}</span>
+      }
+      @if (validFechaCreacion) {
+        <time class="news-card__date" [attr.datetime]="validFechaCreacion">
+          {{ validFechaCreacion | date: 'dd/MM/yyyy' }}
+        </time>
+      }
+    </div>
+
+    <h3 class="news-card__title">{{ news.titulo }}</h3>
+
+    @if (editorialLabel) {
+      <p class="news-card__editorial">
+        <mat-icon aria-hidden="true">apartment</mat-icon>
+        <span>{{ editorialLabel }}</span>
+      </p>
+    }
+
+    @if (excerpt) {
+      <p class="news-card__excerpt">{{ excerpt }}</p>
+    }
+
+    @if (tagLabels.length > 0) {
+      <mat-chip-set class="news-card__tags" aria-label="Etiquetas">
+        @for (tag of tagLabels; track tag) {
+          <mat-chip class="news-card__tag">{{ tag }}</mat-chip>
+        }
+      </mat-chip-set>
+    }
+  </mat-card-content>
+
+  <mat-card-actions class="news-card__actions" align="end">
+    <button
+      mat-button
+      color="primary"
+      type="button"
+      (click)="$event.stopPropagation(); onSelect()"
+    >
+      Ver nota
+    </button>
+
+    @if (showActions) {
+      <button
+        mat-icon-button
+        type="button"
+        [attr.aria-label]="'Editar ' + news.titulo"
+        (click)="onEdit($event)"
+      >
+        <mat-icon aria-hidden="true">edit</mat-icon>
+      </button>
+      <button
+        mat-icon-button
+        color="warn"
+        type="button"
+        [attr.aria-label]="'Eliminar ' + news.titulo"
+        (click)="onDelete($event)"
+      >
+        <mat-icon aria-hidden="true">delete</mat-icon>
+      </button>
+    }
+  </mat-card-actions>
+</mat-card>

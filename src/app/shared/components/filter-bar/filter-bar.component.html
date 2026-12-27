@@ -1,0 +1,63 @@
+<form
+  class="filter-bar"
+  [formGroup]="form"
+  role="search"
+  aria-label="Filtrar noticias"
+  (submit)="$event.preventDefault()"
+>
+  <mat-form-field appearance="outline" class="filter-bar__field" subscriptSizing="dynamic">
+    <mat-label>Buscar</mat-label>
+    <input
+      matInput
+      type="search"
+      formControlName="search"
+      placeholder="Título o contenido..."
+    />
+    <mat-icon matSuffix aria-hidden="true">search</mat-icon>
+  </mat-form-field>
+
+  <mat-form-field appearance="outline" class="filter-bar__field" subscriptSizing="dynamic">
+    <mat-label>Categoría</mat-label>
+    <mat-select formControlName="category">
+      <mat-option value="">Todas</mat-option>
+      @for (category of categories; track category.id) {
+        <mat-option [value]="category.id">{{ category.name }}</mat-option>
+      }
+    </mat-select>
+  </mat-form-field>
+
+  <mat-form-field appearance="outline" class="filter-bar__field" subscriptSizing="dynamic">
+    <mat-label>Editorial</mat-label>
+    <mat-select formControlName="editorial">
+      <mat-option value="">Todas</mat-option>
+      @for (editorial of editorials; track editorial.id) {
+        <mat-option [value]="editorial.id">
+          {{ editorial.nombreFantasia }}
+        </mat-option>
+      }
+    </mat-select>
+  </mat-form-field>
+
+  <mat-form-field appearance="outline" class="filter-bar__field" subscriptSizing="dynamic">
+    <mat-label>Etiqueta</mat-label>
+    <mat-select formControlName="tag">
+      <mat-option value="">Todas</mat-option>
+      @for (tag of tags; track tag.id) {
+        <mat-option [value]="tag.id">{{ tag.name }}</mat-option>
+      }
+    </mat-select>
+  </mat-form-field>
+
+  <div class="filter-bar__actions">
+    <button
+      mat-stroked-button
+      type="button"
+      class="filter-bar__clear"
+      [disabled]="!hasActiveFilters"
+      (click)="onClear()"
+    >
+      <mat-icon aria-hidden="true">filter_alt_off</mat-icon>
+      <span>Limpiar</span>
+    </button>
+  </div>
+</form>
