@@ -36,6 +36,7 @@ export class AppComponent {
     { label: 'Inicio', route: '/', icon: 'home', exact: true },
     { label: 'Noticias', route: '/news', icon: 'newspaper', exact: false },
     { label: 'Editoriales', route: '/editorial', icon: 'apartment', exact: false },
+    { label: 'Etiquetas', route: '/tags', icon: 'label', exact: false },
     { label: 'Categorías', route: '/newscategories', icon: 'category', exact: false },
     { label: 'Usuarios', route: '/users', icon: 'group', exact: false }
   ];

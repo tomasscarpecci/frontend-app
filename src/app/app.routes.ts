@@ -4,6 +4,7 @@ import { NewsComponent } from './news/news.component';
 import { EditorialsComponent } from './editorials/editorials.component';
 import { NewscategoriesComponent } from './newscategories/newscategories.component';
 import { UsersComponent } from './users/users.component';
+import { TagsComponent } from './tags/tags.component';
 
 export const routes: Routes = [
   { path: '', component: HomeComponent, pathMatch: 'full' },
@@ -11,5 +12,6 @@ export const routes: Routes = [
   { path: 'newscategories', component: NewscategoriesComponent },
   { path: 'users', component: UsersComponent },
   { path: 'news', component: NewsComponent },
+  { path: 'tags', component: TagsComponent },
   { path: '**', redirectTo: '' }
 ];

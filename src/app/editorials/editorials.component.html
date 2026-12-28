@@ -1,47 +1,143 @@
-<!-- Mostrar Editoriales -->
-<button (click)="loadEditorials()">Mostrar Editoriales</button>
+<section class="crud-page">
+  <header class="page-header">
+    <div>
+      <h1>Editoriales</h1>
+      <p class="page-subtitle">Administrá los medios y editoriales que publican noticias.</p>
+    </div>
+    <button mat-stroked-button type="button" (click)="loadEditorials()" [disabled]="loading">
+      <mat-icon>refresh</mat-icon>
+      Actualizar
+    </button>
+  </header>
 
-<!-- Listado de editoriales -->
-<div *ngFor="let edito of editoriales">
-  <h2>{{ edito.nombreFantasia }}</h2>
-  <p>{{ edito.cuil }}</p>
-  <p>{{ edito.razonSocial }}</p>
+  <mat-card class="form-card" appearance="outlined">
+    <mat-card-header>
+      <mat-card-title>Nueva editorial</mat-card-title>
+    </mat-card-header>
+    <mat-card-content>
+      <form class="create-form" [formGroup]="createForm" #createFormDir="ngForm"
+        (ngSubmit)="createEditorial(createFormDir)">
+        <div class="form-grid">
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Nombre de fantasía</mat-label>
+            <input matInput type="text" formControlName="nombreFantasia" placeholder="Ej. Diario del Sur"
+              maxlength="120" />
+            @if (createForm.controls.nombreFantasia.hasError('required')) {
+            <mat-error>El nombre de fantasía es obligatorio.</mat-error>
+            }
+          </mat-form-field>
 
-  <!-- Botones de acción -->
-  <button (click)="deleteEditorial(edito.id)">Eliminar Editorial</button>
-  <button (click)="startEditingEditorial(edito)">Modificar Editorial</button>
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>CUIL</mat-label>
+            <input matInput type="text" formControlName="cuil" placeholder="Ej. 30-12345678-9" maxlength="20" />
+            @if (createForm.controls.cuil.hasError('required')) {
+            <mat-error>El CUIL es obligatorio.</mat-error>
+            }
+          </mat-form-field>
 
-  <!-- Formulario de edición de editorial -->
-  <div *ngIf="editingEditorial?.id === edito.id">
-    <h3>Editar Editorial</h3>
-    <form (submit)="updateEditorial()">
-      <label>Nombre de Fantasia:</label>
-      <input type="text" [(ngModel)]="editingEditorial.nombreFantasia" name="nombreFantasia" required>
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Razón social</mat-label>
+            <input matInput type="text" formControlName="razonSocial" placeholder="Ej. Editorial del Sur S.A."
+              maxlength="120" />
+            @if (createForm.controls.razonSocial.hasError('required')) {
+            <mat-error>La razón social es obligatoria.</mat-error>
+            }
+          </mat-form-field>
+        </div>
 
-      <label>CUIL:</label>
-      <input type="text" [(ngModel)]="editingEditorial.cuil" name="cuil" required>
+        <div class="form-actions">
+          <button mat-flat-button color="primary" type="submit" [disabled]="submitting">
+            <mat-icon>add</mat-icon>
+            {{ submitting ? 'Creando...' : 'Crear editorial' }}
+          </button>
+        </div>
+      </form>
+    </mat-card-content>
+  </mat-card>
 
-      <label>Razón Social:</label>
-      <input type="text" [(ngModel)]="editingEditorial.razonSocial" name="razonSocial" required>
+  @if (loading) {
+  <mat-progress-bar mode="indeterminate" aria-label="Cargando editoriales"></mat-progress-bar>
+  }
 
-      <button type="submit">Guardar Cambios</button>
-      <button type="button" (click)="cancelEditingEditorial()">Cancelar</button>
-    </form>
+  @if (loadError) {
+  <app-feedback-banner variant="error" [message]="loadError" retryLabel="Reintentar" [dismissible]="true"
+    (retry)="loadEditorials()" (dismiss)="loadError = null"></app-feedback-banner>
+  }
+
+  @if (!loading && !loadError && editorials.length === 0) {
+  <app-feedback-banner variant="empty" message="Todavía no hay editoriales registradas."
+    detail="Creá la primera editorial usando el formulario de arriba." [dismissible]="false"></app-feedback-banner>
+  }
+
+  @if (editorials.length > 0) {
+  <div class="cards-grid">
+    @for (editorial of editorials; track editorial.id) {
+    <mat-card class="item-card" appearance="outlined">
+      @if (editingEditorialId === editorial.id) {
+      <mat-card-header>
+        <mat-card-title>Editar editorial</mat-card-title>
+      </mat-card-header>
+      <mat-card-content>
+        <form class="edit-form" [formGroup]="editForm" (ngSubmit)="updateEditorial()">
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Nombre de fantasía</mat-label>
+            <input matInput type="text" formControlName="nombreFantasia" maxlength="120" />
+            @if (editForm.controls.nombreFantasia.hasError('required')) {
+            <mat-error>El nombre de fantasía es obligatorio.</mat-error>
+            }
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>CUIL</mat-label>
+            <input matInput type="text" formControlName="cuil" maxlength="20" />
+            @if (editForm.controls.cuil.hasError('required')) {
+            <mat-error>El CUIL es obligatorio.</mat-error>
+            }
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Razón social</mat-label>
+            <input matInput type="text" formControlName="razonSocial" maxlength="120" />
+            @if (editForm.controls.razonSocial.hasError('required')) {
+            <mat-error>La razón social es obligatoria.</mat-error>
+            }
+          </mat-form-field>
+
+          <div class="card-actions">
+            <button mat-flat-button color="primary" type="submit" [disabled]="savingEdit">
+              {{ savingEdit ? 'Guardando...' : 'Guardar' }}
+            </button>
+            <button mat-button type="button" (click)="cancelEditing()" [disabled]="savingEdit">
+              Cancelar
+            </button>
+          </div>
+        </form>
+      </mat-card-content>
+      } @else {
+      <mat-card-header>
+        <mat-icon mat-card-avatar class="item-icon" aria-hidden="true">apartment</mat-icon>
+        <mat-card-title>{{ editorial.nombreFantasia }}</mat-card-title>
+        <mat-card-subtitle>CUIL: {{ editorial.cuil }}</mat-card-subtitle>
+      </mat-card-header>
+      <mat-card-content>
+        <p class="item-meta"><strong>Razón social:</strong> {{ editorial.razonSocial }}</p>
+        <p class="item-meta"><strong>Noticias asociadas:</strong> {{ editorial.news?.length ?? 0 }}</p>
+      </mat-card-content>
+      <mat-card-actions class="card-actions">
+        <button mat-stroked-button type="button" (click)="startEditing(editorial)"
+          [disabled]="deletingId === editorial.id">
+          <mat-icon>edit</mat-icon>
+          Editar
+        </button>
+        <button mat-stroked-button color="warn" type="button" (click)="deleteEditorial(editorial)"
+          [disabled]="deletingId === editorial.id">
+          <mat-icon>delete</mat-icon>
+          {{ deletingId === editorial.id ? 'Eliminando...' : 'Eliminar' }}
+        </button>
+      </mat-card-actions>
+      }
+    </mat-card>
+    }
   </div>
-</div>
-
-<!-- Crear nueva editorial -->
-<h2>Crear Nueva Editorial</h2>
-<form (submit)="createEditorial(); $event.preventDefault()">
-  <label>Nombre de Fantasia:</label>
-  <input type="text" [(ngModel)]="Edit.nombreFantasia" name="nombreFantasia" required>
-
-  <label>CUIL:</label>
-  <input type="text" [(ngModel)]="Edit.cuil" name="cuil" required>
-
-  <label>Razón Social:</label>
-  <input type="text" [(ngModel)]="Edit.razonSocial" name="razonSocial" required>
-
-  <button type="submit">Crear Editorial</button>
-</form>
-
+  }
+</section>

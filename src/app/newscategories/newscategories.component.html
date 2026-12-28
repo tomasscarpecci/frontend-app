@@ -1,22 +1,104 @@
-<button (click)="loadNewscategories()">Mostrar Categorias</button>
-<div *ngFor="let cat of categories">
-<h2>{{ cat.name }}</h2>
-<button (click)="deleteNewscategory(cat.id)">Eliminar Categoria</button>
-<button (click)="startEditingCategory(cat)">Modificar Categoria</button>
-<div *ngIf="editingCategory?.id === cat.id">
-<h3>Editar Categoria</h3>
-<form (submit)="updateNewsCategory()">
-  <label>Nombre de categoria:</label>
-  <input type="text" [(ngModel)]="editingCategory.name" name="name" required>
-  <br>
-  <button type="submit">Guardar Cambios</button>
-  <button type="button" (click)="cancelEditingCategory()">Cancelar</button>
-</form>
-</div>
-</div>
-<h2>Crear Nueva Categoria Noticia</h2>
-<form (submit)="createNewsCategory(); $event.preventDefault()">
-  <label>Nombre de categoria:</label>
-  <input type="text" [(ngModel)]="catNew.name" name="name" required>
-  <button type="submit">Crear Categoria</button>
-</form>
+<section class="crud-page">
+  <header class="page-header">
+    <div>
+      <h1>Categorías</h1>
+      <p class="page-subtitle">Administrá las temáticas disponibles para clasificar noticias.</p>
+    </div>
+    <button mat-stroked-button type="button" (click)="loadCategories()" [disabled]="loading">
+      <mat-icon>refresh</mat-icon>
+      Actualizar
+    </button>
+  </header>
+
+  <mat-card class="form-card" appearance="outlined">
+    <mat-card-header>
+      <mat-card-title>Nueva categoría</mat-card-title>
+    </mat-card-header>
+    <mat-card-content>
+      <form class="create-form" [formGroup]="createForm" #createFormDir="ngForm"
+        (ngSubmit)="createCategory(createFormDir)">
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Nombre de la categoría</mat-label>
+          <input matInput type="text" formControlName="name" placeholder="Ej. Tecnología" maxlength="80" />
+          @if (createForm.controls.name.hasError('required')) {
+          <mat-error>El nombre de la categoría es obligatorio.</mat-error>
+          }
+        </mat-form-field>
+
+        <div class="form-actions">
+          <button mat-flat-button color="primary" type="submit" [disabled]="submitting">
+            <mat-icon>add</mat-icon>
+            {{ submitting ? 'Creando...' : 'Crear categoría' }}
+          </button>
+        </div>
+      </form>
+    </mat-card-content>
+  </mat-card>
+
+  @if (loading) {
+  <mat-progress-bar mode="indeterminate" aria-label="Cargando categorías"></mat-progress-bar>
+  }
+
+  @if (loadError) {
+  <app-feedback-banner variant="error" [message]="loadError" retryLabel="Reintentar" [dismissible]="true"
+    (retry)="loadCategories()" (dismiss)="loadError = null"></app-feedback-banner>
+  }
+
+  @if (!loading && !loadError && categories.length === 0) {
+  <app-feedback-banner variant="empty" message="Todavía no hay categorías registradas."
+    detail="Creá la primera categoría usando el formulario de arriba." [dismissible]="false"></app-feedback-banner>
+  }
+
+  @if (categories.length > 0) {
+  <div class="cards-grid">
+    @for (cat of categories; track cat.id) {
+    <mat-card class="item-card" appearance="outlined">
+      @if (editingCategoryId === cat.id) {
+      <mat-card-header>
+        <mat-card-title>Editar categoría</mat-card-title>
+      </mat-card-header>
+      <mat-card-content>
+        <form class="edit-form" [formGroup]="editForm" (ngSubmit)="updateCategory()">
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Nombre de la categoría</mat-label>
+            <input matInput type="text" formControlName="name" maxlength="80" />
+            @if (editForm.controls.name.hasError('required')) {
+            <mat-error>El nombre de la categoría es obligatorio.</mat-error>
+            }
+          </mat-form-field>
+
+          <div class="card-actions">
+            <button mat-flat-button color="primary" type="submit" [disabled]="savingEdit">
+              {{ savingEdit ? 'Guardando...' : 'Guardar' }}
+            </button>
+            <button mat-button type="button" (click)="cancelEditing()" [disabled]="savingEdit">
+              Cancelar
+            </button>
+          </div>
+        </form>
+      </mat-card-content>
+      } @else {
+      <mat-card-header>
+        <mat-icon mat-card-avatar class="item-icon" aria-hidden="true">category</mat-icon>
+        <mat-card-title>{{ cat.name }}</mat-card-title>
+        <mat-card-subtitle>
+          Noticias asociadas: {{ cat.news?.length ?? 0 }}
+        </mat-card-subtitle>
+      </mat-card-header>
+      <mat-card-actions class="card-actions">
+        <button mat-stroked-button type="button" (click)="startEditing(cat)" [disabled]="deletingId === cat.id">
+          <mat-icon>edit</mat-icon>
+          Editar
+        </button>
+        <button mat-stroked-button color="warn" type="button" (click)="deleteCategory(cat)"
+          [disabled]="deletingId === cat.id">
+          <mat-icon>delete</mat-icon>
+          {{ deletingId === cat.id ? 'Eliminando...' : 'Eliminar' }}
+        </button>
+      </mat-card-actions>
+      }
+    </mat-card>
+    }
+  </div>
+  }
+</section>
