@@ -43,6 +43,13 @@ export class HomeComponent {
       cta: 'Ir a Categorías'
     },
     {
+      title: 'Etiquetas',
+      description: 'Gestioná las etiquetas temáticas para asociar noticias.',
+      route: '/tags',
+      icon: 'label',
+      cta: 'Ir a Etiquetas'
+    },
+    {
       title: 'Usuarios',
       description: 'Administrá los usuarios e intereses registrados en el portal.',
       route: '/users',

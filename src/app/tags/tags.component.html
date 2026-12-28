@@ -1,0 +1,103 @@
+<section class="crud-page">
+  <header class="page-header">
+    <div>
+      <h1>Etiquetas</h1>
+      <p class="page-subtitle">Administrá las etiquetas para vincular y comparar noticias.</p>
+    </div>
+    <button mat-stroked-button type="button" (click)="loadTags()" [disabled]="loading">
+      <mat-icon>refresh</mat-icon>
+      Actualizar
+    </button>
+  </header>
+
+  <mat-card class="form-card" appearance="outlined">
+    <mat-card-header>
+      <mat-card-title>Nueva etiqueta</mat-card-title>
+    </mat-card-header>
+    <mat-card-content>
+      <form class="create-form" [formGroup]="createForm" #createFormDir="ngForm" (ngSubmit)="createTag(createFormDir)">
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Nombre de la etiqueta</mat-label>
+          <input matInput type="text" formControlName="name" placeholder="Ej. inteligencia-artificial" maxlength="80" />
+          @if (createForm.controls.name.hasError('required')) {
+          <mat-error>El nombre de la etiqueta es obligatorio.</mat-error>
+          }
+        </mat-form-field>
+
+        <div class="form-actions">
+          <button mat-flat-button color="primary" type="submit" [disabled]="submitting">
+            <mat-icon>add</mat-icon>
+            {{ submitting ? 'Creando...' : 'Crear etiqueta' }}
+          </button>
+        </div>
+      </form>
+    </mat-card-content>
+  </mat-card>
+
+  @if (loading) {
+  <mat-progress-bar mode="indeterminate" aria-label="Cargando etiquetas"></mat-progress-bar>
+  }
+
+  @if (loadError) {
+  <app-feedback-banner variant="error" [message]="loadError" retryLabel="Reintentar" [dismissible]="true"
+    (retry)="loadTags()" (dismiss)="loadError = null"></app-feedback-banner>
+  }
+
+  @if (!loading && !loadError && tags.length === 0) {
+  <app-feedback-banner variant="empty" message="Todavía no hay etiquetas registradas."
+    detail="Creá la primera etiqueta usando el formulario de arriba." [dismissible]="false"></app-feedback-banner>
+  }
+
+  @if (tags.length > 0) {
+  <div class="cards-grid">
+    @for (tag of tags; track tag.id) {
+    <mat-card class="item-card" appearance="outlined">
+      @if (editingTagId === tag.id) {
+      <mat-card-header>
+        <mat-card-title>Editar etiqueta</mat-card-title>
+      </mat-card-header>
+      <mat-card-content>
+        <form class="edit-form" [formGroup]="editForm" (ngSubmit)="updateTag()">
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Nombre de la etiqueta</mat-label>
+            <input matInput type="text" formControlName="name" maxlength="80" />
+            @if (editForm.controls.name.hasError('required')) {
+            <mat-error>El nombre de la etiqueta es obligatorio.</mat-error>
+            }
+          </mat-form-field>
+
+          <div class="card-actions">
+            <button mat-flat-button color="primary" type="submit" [disabled]="savingEdit">
+              {{ savingEdit ? 'Guardando...' : 'Guardar' }}
+            </button>
+            <button mat-button type="button" (click)="cancelEditing()" [disabled]="savingEdit">
+              Cancelar
+            </button>
+          </div>
+        </form>
+      </mat-card-content>
+      } @else {
+      <mat-card-header>
+        <mat-icon mat-card-avatar class="item-icon" aria-hidden="true">label</mat-icon>
+        <mat-card-title>{{ tag.name }}</mat-card-title>
+        <mat-card-subtitle>
+          Noticias asociadas: {{ tag.news?.length ?? 0 }}
+        </mat-card-subtitle>
+      </mat-card-header>
+      <mat-card-actions class="card-actions">
+        <button mat-stroked-button type="button" (click)="startEditing(tag)" [disabled]="deletingId === tag.id">
+          <mat-icon>edit</mat-icon>
+          Editar
+        </button>
+        <button mat-stroked-button color="warn" type="button" (click)="deleteTag(tag)"
+          [disabled]="deletingId === tag.id">
+          <mat-icon>delete</mat-icon>
+          {{ deletingId === tag.id ? 'Eliminando...' : 'Eliminar' }}
+        </button>
+      </mat-card-actions>
+      }
+    </mat-card>
+    }
+  </div>
+  }
+</section>
