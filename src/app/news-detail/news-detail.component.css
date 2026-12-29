@@ -1,0 +1,139 @@
+.news-detail-page {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  max-width: 900px;
+  margin: 0 auto;
+}
+
+.detail-nav {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.meta-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+}
+
+.category-badge,
+.editorial-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.2rem 0.6rem;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 500;
+}
+
+.category-badge {
+  background-color: #e3f2fd;
+  color: #1565c0;
+}
+
+.editorial-badge {
+  background-color: #eceff1;
+  color: #37474f;
+}
+
+.editorial-badge mat-icon {
+  font-size: 1rem;
+  width: 1rem;
+  height: 1rem;
+}
+
+mat-card-header {
+  display: block;
+  padding-bottom: 0.5rem;
+}
+
+mat-card-title h1 {
+  margin: 0.25rem 0;
+  font-size: 1.5rem;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+mat-card-subtitle {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.hero-media {
+  margin: 0.5rem 1rem 0;
+  border-radius: 8px;
+  overflow: hidden;
+  background-color: #f5f5f5;
+}
+
+.hero-media img {
+  display: block;
+  width: 100%;
+  max-height: 420px;
+  object-fit: cover;
+}
+
+.detail-content {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  padding-top: 1rem;
+}
+
+.detail-summary {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 500;
+  color: #37474f;
+  overflow-wrap: anywhere;
+}
+
+.detail-body {
+  margin: 0;
+  line-height: 1.65;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.detail-section h2 {
+  margin: 0 0 0.5rem;
+  font-size: 1rem;
+  font-weight: 500;
+  color: #263238;
+}
+
+.editorial-facts {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.75rem;
+  margin: 0;
+}
+
+.editorial-facts dt {
+  font-size: 0.78rem;
+  color: #607d8b;
+}
+
+.editorial-facts dd {
+  margin: 0.15rem 0 0;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+.muted-text {
+  margin: 0;
+  color: #607d8b;
+}
+
+@media (min-width: 768px) {
+  .editorial-facts {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}

@@ -20,10 +20,18 @@ export class NewsService {
 
   getNews(filters?: NewsFilter): Observable<ApiResponse<News[]>> {
     let params = new HttpParams();
-    if (filters?.category) params = params.set('category', filters.category);
-    if (filters?.editorial) params = params.set('editorial', filters.editorial);
-    if (filters?.tag) params = params.set('tag', filters.tag);
-    if (filters?.search) params = params.set('search', filters.search);
+    const categoryId = filters?.categoryId ?? filters?.category;
+    const editorialId = filters?.editorialId ?? filters?.editorial;
+    const tagId = filters?.tagId ?? filters?.tag;
+    const search = filters?.search?.trim();
+
+    if (categoryId) params = params.set('categoryId', categoryId);
+    if (editorialId) params = params.set('editorialId', editorialId);
+    if (tagId) params = params.set('tagId', tagId);
+    if (search) params = params.set('search', search);
+    if (filters?.categories && filters.categories.length > 0) {
+      params = params.set('categories', filters.categories.join(','));
+    }
 
     return this.http.get<ApiResponse<News[]>>(`${this.baseUrl}/api/news`, { params });
   }
