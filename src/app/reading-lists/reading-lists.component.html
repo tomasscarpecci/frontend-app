@@ -1,0 +1,161 @@
+<section class="crud-page">
+  <header class="page-header">
+    <div>
+      <h1>Listas de lectura</h1>
+      <p class="page-subtitle">Armá playlists de noticias asociadas a cada usuario del portal.</p>
+    </div>
+    <button mat-stroked-button type="button" (click)="loadData()" [disabled]="loading">
+      <mat-icon>refresh</mat-icon>
+      Actualizar
+    </button>
+  </header>
+
+  <mat-card class="form-card" appearance="outlined">
+    <mat-card-header>
+      <mat-card-title>Nueva lista de lectura</mat-card-title>
+    </mat-card-header>
+    <mat-card-content>
+      <form class="create-form" [formGroup]="createForm" #createFormDir="ngForm"
+        (ngSubmit)="createReadingList(createFormDir)">
+        <div class="form-grid">
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Nombre de la lista</mat-label>
+            <input matInput type="text" formControlName="name" placeholder="Ej. Lecturas de economía" maxlength="120" />
+            @if (createForm.controls.name.hasError('required')) {
+            <mat-error>El nombre de la lista es obligatorio.</mat-error>
+            }
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Usuario</mat-label>
+            <mat-select formControlName="user">
+              @for (user of users; track user.id) {
+              <mat-option [value]="user.id">
+                {{ user.Nombre }} {{ user.Apellido }} ({{ user.Mail }})
+              </mat-option>
+              }
+            </mat-select>
+            @if (createForm.controls.user.hasError('required')) {
+            <mat-error>Seleccioná un usuario.</mat-error>
+            }
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" class="full-width span-2">
+            <mat-label>Noticias guardadas</mat-label>
+            <mat-select formControlName="news" multiple>
+              @for (item of newsList; track item.id) {
+              <mat-option [value]="item.id">{{ item.titulo }}</mat-option>
+              }
+            </mat-select>
+          </mat-form-field>
+        </div>
+
+        <div class="form-actions">
+          <button mat-flat-button color="primary" type="submit" [disabled]="submitting">
+            <mat-icon>add</mat-icon>
+            {{ submitting ? 'Creando...' : 'Crear lista' }}
+          </button>
+        </div>
+      </form>
+    </mat-card-content>
+  </mat-card>
+
+  @if (loading) {
+  <mat-progress-bar mode="indeterminate" aria-label="Cargando listas de lectura"></mat-progress-bar>
+  }
+
+  @if (loadError) {
+  <app-feedback-banner variant="error" [message]="loadError" retryLabel="Reintentar" [dismissible]="true"
+    (retry)="loadData()" (dismiss)="loadError = null"></app-feedback-banner>
+  }
+
+  @if (!loading && !loadError && readingLists.length === 0) {
+  <app-feedback-banner variant="empty" message="Todavía no hay listas de lectura registradas."
+    detail="Creá una lista seleccionando un usuario y sus noticias." [dismissible]="false"></app-feedback-banner>
+  }
+
+  @if (readingLists.length > 0) {
+  <div class="cards-grid">
+    @for (list of readingLists; track list.id) {
+    <mat-card class="item-card" appearance="outlined">
+      @if (editingListId === list.id) {
+      <mat-card-header>
+        <mat-card-title>Editar lista de lectura</mat-card-title>
+      </mat-card-header>
+      <mat-card-content>
+        <form class="edit-form" [formGroup]="editForm" (ngSubmit)="updateReadingList()">
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Nombre de la lista</mat-label>
+            <input matInput type="text" formControlName="name" maxlength="120" />
+            @if (editForm.controls.name.hasError('required')) {
+            <mat-error>El nombre de la lista es obligatorio.</mat-error>
+            }
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Usuario</mat-label>
+            <mat-select formControlName="user">
+              @for (user of users; track user.id) {
+              <mat-option [value]="user.id">
+                {{ user.Nombre }} {{ user.Apellido }} ({{ user.Mail }})
+              </mat-option>
+              }
+            </mat-select>
+            @if (editForm.controls.user.hasError('required')) {
+            <mat-error>Seleccioná un usuario.</mat-error>
+            }
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Noticias guardadas</mat-label>
+            <mat-select formControlName="news" multiple>
+              @for (item of newsList; track item.id) {
+              <mat-option [value]="item.id">{{ item.titulo }}</mat-option>
+              }
+            </mat-select>
+          </mat-form-field>
+
+          <div class="card-actions">
+            <button mat-flat-button color="primary" type="submit" [disabled]="savingEdit">
+              {{ savingEdit ? 'Guardando...' : 'Guardar' }}
+            </button>
+            <button mat-button type="button" (click)="cancelEditing()" [disabled]="savingEdit">
+              Cancelar
+            </button>
+          </div>
+        </form>
+      </mat-card-content>
+      } @else {
+      <mat-card-header>
+        <mat-icon mat-card-avatar class="item-icon" aria-hidden="true">bookmarks</mat-icon>
+        <mat-card-title>{{ list.name }}</mat-card-title>
+        <mat-card-subtitle>Usuario: {{ getUserLabel(list) }}</mat-card-subtitle>
+      </mat-card-header>
+      <mat-card-content>
+        @if (getNewsTitles(list).length > 0) {
+        <mat-chip-set aria-label="Noticias en la lista">
+          @for (title of getNewsTitles(list); track title) {
+          <mat-chip>{{ title }}</mat-chip>
+          }
+        </mat-chip-set>
+        } @else {
+        <p class="empty-news">Sin noticias guardadas todavía.</p>
+        }
+      </mat-card-content>
+      <mat-card-actions class="card-actions">
+        <button mat-stroked-button type="button" (click)="startEditing(list)" [disabled]="deletingId === list.id">
+          <mat-icon>edit</mat-icon>
+          Editar
+        </button>
+        <button mat-stroked-button color="warn" type="button" (click)="deleteReadingList(list)"
+          [disabled]="deletingId === list.id">
+          <mat-icon>delete</mat-icon>
+          {{ deletingId === list.id ? 'Eliminando...' : 'Eliminar' }}
+        </button>
+      </mat-card-actions>
+      }
+    </mat-card>
+    }
+  </div>
+  }
+</section>
