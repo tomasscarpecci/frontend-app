@@ -1,45 +1,255 @@
-<button (click)="loadNews()">Mostrar Noticias</button>
-<div *ngFor="let new of news">
-  <h2>{{ new.titulo }}</h2>
-  <p>{{ new.contenido }}</p>
-  <p>{{ new.fechaPublicacion }}</p>
-  <button (click)="deleteNew(new.id)">Eliminar Noticia</button>
-  <button (click)="startEditing(new)">Modificar Noticia</button>
-  <div *ngIf="editingNews?.id === new.id">
-    <h3>Editar Noticia</h3>
-    <form (submit)="updateNew()">
-      <label>Título:</label>
-      <input type="text" [(ngModel)]="editingNews.titulo" name="titulo" required>
-      
-      <label>Contenido:</label>
-      <textarea [(ngModel)]="editingNews.contenido" name="contenido" required></textarea>
-      
-      <label>Fecha de Publicación:</label>
-      <input type="text" [(ngModel)]="editingNews.fechaPublicacion" name="fechaPublicacion" required>
-      
-      <label>Fecha de Creacion:</label>
-      <input type="text" [(ngModel)]="editingNews.fechaCreacion" name="fechaCreacion" required>
-  
-      <br>
-      <button type="submit">Guardar Cambios</button>
-      <button type="button" (click)="cancelEdit()">Cancelar</button>
-    </form>
+<section class="crud-page">
+  <header class="page-header">
+    <div>
+      <h1>Noticias</h1>
+      <p class="page-subtitle">Publicá, editá y administrá noticias vinculadas a editoriales, categorías y etiquetas.
+      </p>
+    </div>
+    <button mat-stroked-button type="button" (click)="loadData()" [disabled]="loading">
+      <mat-icon>refresh</mat-icon>
+      Actualizar
+    </button>
+  </header>
+
+  <mat-card class="form-card" appearance="outlined">
+    <mat-card-header>
+      <mat-card-title>Nueva noticia</mat-card-title>
+    </mat-card-header>
+    <mat-card-content>
+      <form class="create-form" [formGroup]="createForm" #createFormDir="ngForm" (ngSubmit)="createNews(createFormDir)">
+        <div class="form-grid">
+          <mat-form-field appearance="outline" class="full-width span-2">
+            <mat-label>Título</mat-label>
+            <input matInput type="text" formControlName="titulo" maxlength="200" />
+            @if (createForm.controls.titulo.hasError('required')) {
+            <mat-error>El título es obligatorio.</mat-error>
+            }
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Editorial</mat-label>
+            <mat-select formControlName="editorial" placeholder="Sin editorial">
+              <mat-option>Sin editorial</mat-option>
+              @for (ed of editorials; track ed.id) {
+              <mat-option [value]="ed.id">{{ ed.nombreFantasia }}</mat-option>
+              }
+            </mat-select>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Categoría</mat-label>
+            <mat-select formControlName="category" placeholder="Sin categoría">
+              <mat-option>Sin categoría</mat-option>
+              @for (cat of categories; track cat.id) {
+              <mat-option [value]="cat.id">{{ cat.name }}</mat-option>
+              }
+            </mat-select>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" class="full-width span-2">
+            <mat-label>Etiquetas</mat-label>
+            <mat-select formControlName="tags" multiple>
+              @for (tag of tags; track tag.id) {
+              <mat-option [value]="tag.id">{{ tag.name }}</mat-option>
+              }
+            </mat-select>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Fecha de publicación</mat-label>
+            <input matInput type="date" formControlName="fechaPublicacion" />
+            @if (createForm.controls.fechaPublicacion.hasError('required')) {
+            <mat-error>La fecha de publicación es obligatoria.</mat-error>
+            }
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Fecha de creación</mat-label>
+            <input matInput type="date" formControlName="fechaCreacion" />
+            @if (createForm.controls.fechaCreacion.hasError('required')) {
+            <mat-error>La fecha de creación es obligatoria.</mat-error>
+            }
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" class="full-width span-2">
+            <mat-label>URL de imagen (opcional)</mat-label>
+            <input matInput type="url" formControlName="imagenUrl" placeholder="https://ejemplo.com/imagen.jpg" />
+            @if (createForm.controls.imagenUrl.hasError('invalidUrl')) {
+            <mat-error>Ingresá una URL válida (http:// o https://).</mat-error>
+            }
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" class="full-width span-2">
+            <mat-label>Resumen (opcional)</mat-label>
+            <textarea matInput rows="2" formControlName="resumen" maxlength="400"></textarea>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" class="full-width span-2">
+            <mat-label>Contenido</mat-label>
+            <textarea matInput rows="4" formControlName="contenido"></textarea>
+            @if (createForm.controls.contenido.hasError('required')) {
+            <mat-error>El contenido es obligatorio.</mat-error>
+            }
+          </mat-form-field>
+        </div>
+
+        <div class="form-actions">
+          <button mat-flat-button color="primary" type="submit" [disabled]="submitting">
+            <mat-icon>add</mat-icon>
+            {{ submitting ? 'Creando...' : 'Crear noticia' }}
+          </button>
+        </div>
+      </form>
+    </mat-card-content>
+  </mat-card>
+
+  @if (loading) {
+  <mat-progress-bar mode="indeterminate" aria-label="Cargando noticias"></mat-progress-bar>
+  }
+
+  @if (loadError) {
+  <app-feedback-banner variant="error" [message]="loadError" retryLabel="Reintentar" [dismissible]="true"
+    (retry)="loadData()" (dismiss)="loadError = null"></app-feedback-banner>
+  }
+
+  @if (!loading && !loadError && newsList.length === 0) {
+  <app-feedback-banner variant="empty" message="Todavía no hay noticias registradas."
+    detail="Creá la primera noticia usando el formulario de arriba." [dismissible]="false"></app-feedback-banner>
+  }
+
+  @if (newsList.length > 0) {
+  <div class="cards-grid">
+    @for (item of newsList; track item.id) {
+    <mat-card class="item-card" appearance="outlined">
+      @if (editingNewsId === item.id) {
+      <mat-card-header>
+        <mat-card-title>Editar noticia</mat-card-title>
+      </mat-card-header>
+      <mat-card-content>
+        <form class="edit-form" [formGroup]="editForm" (ngSubmit)="updateNews()">
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Título</mat-label>
+            <input matInput type="text" formControlName="titulo" maxlength="200" />
+            @if (editForm.controls.titulo.hasError('required')) {
+            <mat-error>El título es obligatorio.</mat-error>
+            }
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Editorial</mat-label>
+            <mat-select formControlName="editorial" placeholder="Sin editorial">
+              <mat-option>Sin editorial</mat-option>
+              @for (ed of editorials; track ed.id) {
+              <mat-option [value]="ed.id">{{ ed.nombreFantasia }}</mat-option>
+              }
+            </mat-select>
+          </mat-form-field>
+          
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Categoría</mat-label>
+            <mat-select formControlName="category" placeholder="Sin categoría">
+              <mat-option>Sin categoría</mat-option>
+              @for (cat of categories; track cat.id) {
+              <mat-option [value]="cat.id">{{ cat.name }}</mat-option>
+              }
+            </mat-select>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Etiquetas</mat-label>
+            <mat-select formControlName="tags" multiple>
+              @for (tag of tags; track tag.id) {
+              <mat-option [value]="tag.id">{{ tag.name }}</mat-option>
+              }
+            </mat-select>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Fecha de publicación</mat-label>
+            <input matInput type="date" formControlName="fechaPublicacion" />
+            @if (editForm.controls.fechaPublicacion.hasError('required')) {
+            <mat-error>La fecha de publicación es obligatoria.</mat-error>
+            }
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Fecha de creación</mat-label>
+            <input matInput type="date" formControlName="fechaCreacion" />
+            @if (editForm.controls.fechaCreacion.hasError('required')) {
+            <mat-error>La fecha de creación es obligatoria.</mat-error>
+            }
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>URL de imagen (opcional)</mat-label>
+            <input matInput type="url" formControlName="imagenUrl" />
+            @if (editForm.controls.imagenUrl.hasError('invalidUrl')) {
+            <mat-error>Ingresá una URL válida (http:// o https://).</mat-error>
+            }
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Resumen (opcional)</mat-label>
+            <textarea matInput rows="2" formControlName="resumen" maxlength="400"></textarea>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Contenido</mat-label>
+            <textarea matInput rows="4" formControlName="contenido"></textarea>
+            @if (editForm.controls.contenido.hasError('required')) {
+            <mat-error>El contenido es obligatorio.</mat-error>
+            }
+          </mat-form-field>
+
+          <div class="card-actions">
+            <button mat-flat-button color="primary" type="submit" [disabled]="savingEdit">
+              {{ savingEdit ? 'Guardando...' : 'Guardar' }}
+            </button>
+            <button mat-button type="button" (click)="cancelEditing()" [disabled]="savingEdit">
+              Cancelar
+            </button>
+          </div>
+        </form>
+      </mat-card-content>
+      } @else {
+      @if (item.imagenUrl) {
+      <img mat-card-image class="news-cover" [src]="item.imagenUrl" [alt]="item.titulo" />
+      }
+      <mat-card-header>
+        <mat-icon mat-card-avatar class="item-icon" aria-hidden="true">newspaper</mat-icon>
+        <mat-card-title>{{ item.titulo }}</mat-card-title>
+        <mat-card-subtitle>
+          {{ getEditorialName(item) }} · {{ getCategoryName(item) }} · {{ item.fechaPublicacion | date: 'dd/MM/yyyy' }}
+        </mat-card-subtitle>
+      </mat-card-header>
+      <mat-card-content>
+        @if (item.resumen) {
+        <p class="news-summary">{{ item.resumen }}</p>
+        }
+        <p class="news-body">{{ item.contenido }}</p>
+
+        @if (getTagNames(item).length > 0) {
+        <mat-chip-set aria-label="Etiquetas de la noticia">
+          @for (tagName of getTagNames(item); track tagName) {
+          <mat-chip>{{ tagName }}</mat-chip>
+          }
+        </mat-chip-set>
+        }
+      </mat-card-content>
+      <mat-card-actions class="card-actions">
+        <button mat-stroked-button type="button" (click)="startEditing(item)" [disabled]="deletingId === item.id">
+          <mat-icon>edit</mat-icon>
+          Editar
+        </button>
+        <button mat-stroked-button color="warn" type="button" (click)="deleteNews(item)"
+          [disabled]="deletingId === item.id">
+          <mat-icon>delete</mat-icon>
+          {{ deletingId === item.id ? 'Eliminando...' : 'Eliminar' }}
+        </button>
+      </mat-card-actions>
+      }
+    </mat-card>
+    }
   </div>
-</div>
-
-<h2>Crear Nueva Noticia</h2>
-<form (submit)="createNew(); $event.preventDefault()">
-  <label>Título:</label>
-  <input type="text" [(ngModel)]="newNews.titulo" name="titulo" required>
-
-  <label>Contenido:</label>
-  <textarea [(ngModel)]="newNews.contenido" name="contenido" required></textarea>
-
-  <label>Fecha de Publicación:</label>
-  <input type="text" [(ngModel)]="newNews.fechaPublicacion" name="fechaPublicacion" required>
-
-  <label>Fecha de Creacion:</label>
-  <input type="text" [(ngModel)]="newNews.fechaCreacion" name="fechaCreacion" required>
-
-  <button type="submit">Crear Noticia</button>
-</form>
+  }
+</section>

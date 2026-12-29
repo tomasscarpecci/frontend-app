@@ -55,6 +55,13 @@ export class HomeComponent {
       route: '/users',
       icon: 'group',
       cta: 'Ir a Usuarios'
+    },
+    {
+      title: 'Listas de lectura',
+      description: 'Armá playlists de noticias asociadas a cada usuario.',
+      route: '/reading-lists',
+      icon: 'bookmarks',
+      cta: 'Ir a Listas'
     }
   ];
 }

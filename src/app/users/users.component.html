@@ -1,19 +1,181 @@
-<button (click)="loadUsers()">Mostrar Usuarios</button>
-<div *ngFor="let user of data">
-  <p>{{ user.Nombre }}</p>
-  <p>{{ user.Apellido }}</p>
-  <p>{{ user.Mail }}</p>
-  <button (click)="deleteUser(user.id)">Eliminar Usuario</button>
-</div>
-<h2>Crear Nuevo Usuario</h2>
-<form (submit)="createUser(); $event.preventDefault()">
-  <label>Nombre:</label>
-  <input type="text" [(ngModel)]="Use.Nombre" name="Nombre" required>
-  <label>Apellido:</label>
-  <input type="text" [(ngModel)]="Use.Apellido" name="Apellido" required>
-  <label>Mail:</label>
-  <input type="text" [(ngModel)]="Use.Mail" name="Mail" required>
-  <label>Contraseña:</label>
-  <input type="password" [(ngModel)]="Use.Clave" name="Clave" required>
-  <button type="submit">Crear Usuario</button>
-</form>
+<section class="crud-page">
+  <header class="page-header">
+    <div>
+      <h1>Usuarios</h1>
+      <p class="page-subtitle">Administrá los usuarios registrados y sus categorías de interés.</p>
+    </div>
+    <button mat-stroked-button type="button" (click)="loadData()" [disabled]="loading">
+      <mat-icon>refresh</mat-icon>
+      Actualizar
+    </button>
+  </header>
+
+  <mat-card class="form-card" appearance="outlined">
+    <mat-card-header>
+      <mat-card-title>Nuevo usuario</mat-card-title>
+    </mat-card-header>
+    <mat-card-content>
+      <form class="create-form" [formGroup]="createForm" #createFormDir="ngForm" (ngSubmit)="createUser(createFormDir)">
+        <div class="form-grid">
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Nombre</mat-label>
+            <input matInput type="text" formControlName="Nombre" maxlength="80" />
+            @if (createForm.controls.Nombre.hasError('required')) {
+            <mat-error>El nombre es obligatorio.</mat-error>
+            }
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Apellido</mat-label>
+            <input matInput type="text" formControlName="Apellido" maxlength="80" />
+            @if (createForm.controls.Apellido.hasError('required')) {
+            <mat-error>El apellido es obligatorio.</mat-error>
+            }
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Mail</mat-label>
+            <input matInput type="email" formControlName="Mail" placeholder="nombre@ejemplo.com" />
+            @if (createForm.controls.Mail.hasError('required')) {
+            <mat-error>El mail es obligatorio.</mat-error>
+            } @else if (createForm.controls.Mail.hasError('email')) {
+            <mat-error>Ingresá un mail válido.</mat-error>
+            }
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Contraseña</mat-label>
+            <input matInput type="password" formControlName="Clave" />
+            @if (createForm.controls.Clave.hasError('required')) {
+            <mat-error>La contraseña es obligatoria.</mat-error>
+            }
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" class="full-width span-2">
+            <mat-label>Categorías de interés</mat-label>
+            <mat-select formControlName="newscategories" multiple>
+              @for (cat of categories; track cat.id) {
+              <mat-option [value]="cat.id">{{ cat.name }}</mat-option>
+              }
+            </mat-select>
+          </mat-form-field>
+        </div>
+
+        <div class="form-actions">
+          <button mat-flat-button color="primary" type="submit" [disabled]="submitting">
+            <mat-icon>person_add</mat-icon>
+            {{ submitting ? 'Creando...' : 'Crear usuario' }}
+          </button>
+        </div>
+      </form>
+    </mat-card-content>
+  </mat-card>
+
+  @if (loading) {
+  <mat-progress-bar mode="indeterminate" aria-label="Cargando usuarios"></mat-progress-bar>
+  }
+
+  @if (loadError) {
+  <app-feedback-banner variant="error" [message]="loadError" retryLabel="Reintentar" [dismissible]="true"
+    (retry)="loadData()" (dismiss)="loadError = null"></app-feedback-banner>
+  }
+
+  @if (!loading && !loadError && users.length === 0) {
+  <app-feedback-banner variant="empty" message="Todavía no hay usuarios registrados."
+    detail="Creá el primer usuario usando el formulario de arriba." [dismissible]="false"></app-feedback-banner>
+  }
+
+  @if (users.length > 0) {
+  <div class="cards-grid">
+    @for (user of users; track user.id) {
+    <mat-card class="item-card" appearance="outlined">
+      @if (editingUserId === user.id) {
+      <mat-card-header>
+        <mat-card-title>Editar usuario</mat-card-title>
+      </mat-card-header>
+      <mat-card-content>
+        <form class="edit-form" [formGroup]="editForm" (ngSubmit)="updateUser()">
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Nombre</mat-label>
+            <input matInput type="text" formControlName="Nombre" maxlength="80" />
+            @if (editForm.controls.Nombre.hasError('required')) {
+            <mat-error>El nombre es obligatorio.</mat-error>
+            }
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Apellido</mat-label>
+            <input matInput type="text" formControlName="Apellido" maxlength="80" />
+            @if (editForm.controls.Apellido.hasError('required')) {
+            <mat-error>El apellido es obligatorio.</mat-error>
+            }
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Mail</mat-label>
+            <input matInput type="email" formControlName="Mail" />
+            @if (editForm.controls.Mail.hasError('required')) {
+            <mat-error>El mail es obligatorio.</mat-error>
+            } @else if (editForm.controls.Mail.hasError('email')) {
+            <mat-error>Ingresá un mail válido.</mat-error>
+            }
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Nueva contraseña (opcional)</mat-label>
+            <input matInput type="password" formControlName="Clave" />
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Categorías de interés</mat-label>
+            <mat-select formControlName="newscategories" multiple>
+              @for (cat of categories; track cat.id) {
+              <mat-option [value]="cat.id">{{ cat.name }}</mat-option>
+              }
+            </mat-select>
+          </mat-form-field>
+
+          <div class="card-actions">
+            <button mat-flat-button color="primary" type="submit" [disabled]="savingEdit">
+              {{ savingEdit ? 'Guardando...' : 'Guardar' }}
+            </button>
+            <button mat-button type="button" (click)="cancelEditing()" [disabled]="savingEdit">
+              Cancelar
+            </button>
+          </div>
+        </form>
+      </mat-card-content>
+      } @else {
+      <mat-card-header>
+        <mat-icon mat-card-avatar class="item-icon" aria-hidden="true">person</mat-icon>
+        <mat-card-title>{{ user.Nombre }} {{ user.Apellido }}</mat-card-title>
+        <mat-card-subtitle>{{ user.Mail }}</mat-card-subtitle>
+      </mat-card-header>
+      <mat-card-content>
+        @if (getCategoryNames(user).length > 0) {
+        <mat-chip-set aria-label="Categorías seguidas">
+          @for (catName of getCategoryNames(user); track catName) {
+          <mat-chip>{{ catName }}</mat-chip>
+          }
+        </mat-chip-set>
+        } @else {
+        <p class="empty-categories">Sin categorías de interés seleccionadas.</p>
+        }
+      </mat-card-content>
+      <mat-card-actions class="card-actions">
+        <button mat-stroked-button type="button" (click)="startEditing(user)" [disabled]="deletingId === user.id">
+          <mat-icon>edit</mat-icon>
+          Editar
+        </button>
+        <button mat-stroked-button color="warn" type="button" (click)="deleteUser(user)"
+          [disabled]="deletingId === user.id">
+          <mat-icon>delete</mat-icon>
+          {{ deletingId === user.id ? 'Eliminando...' : 'Eliminar' }}
+        </button>
+      </mat-card-actions>
+      }
+    </mat-card>
+    }
+  </div>
+  }
+</section>
