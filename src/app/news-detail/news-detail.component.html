@@ -1,0 +1,97 @@
+<section class="news-detail-page">
+  <nav class="detail-nav" aria-label="Navegación de noticia">
+    <a mat-stroked-button routerLink="/news">
+      <mat-icon>arrow_back</mat-icon>
+      Volver a noticias
+    </a>
+
+    <a mat-stroked-button routerLink="/news/manage">
+      <mat-icon>edit_note</mat-icon>
+      Gestionar noticias
+    </a>
+  </nav>
+
+  @if (loading) {
+  <mat-progress-bar mode="indeterminate" aria-label="Cargando detalle de noticia"></mat-progress-bar>
+  }
+
+  @if (loadError) {
+  <app-feedback-banner variant="error" [message]="loadError" [retryLabel]="currentId ? 'Reintentar' : undefined"
+    [dismissible]="false" (retry)="loadNewsDetail()"></app-feedback-banner>
+  }
+
+  @if (!loading && !loadError && news) {
+  <article class="detail-article">
+    <mat-card appearance="outlined">
+      <mat-card-header>
+        <div class="meta-top">
+          <span class="category-badge">{{ categoryLabel }}</span>
+          <span class="editorial-badge">
+            <mat-icon aria-hidden="true">newspaper</mat-icon>
+            {{ editorialLabel }}
+          </span>
+        </div>
+
+        <mat-card-title>
+          <h1>{{ news.titulo }}</h1>
+        </mat-card-title>
+
+        <mat-card-subtitle>
+          <span>Publicada: {{ news.fechaPublicacion | date: 'dd/MM/yyyy' }}</span>
+          <span aria-hidden="true">·</span>
+          <span>Registrada: {{ news.fechaCreacion | date: 'dd/MM/yyyy' }}</span>
+        </mat-card-subtitle>
+      </mat-card-header>
+
+      @if (news.imagenUrl && !imageFailed) {
+      <div class="hero-media">
+        <img [src]="news.imagenUrl" [alt]="news.titulo" (error)="onImageError()" />
+      </div>
+      }
+
+      <mat-card-content class="detail-content">
+        @if (news.resumen) {
+        <p class="detail-summary">{{ news.resumen }}</p>
+        }
+
+        <p class="detail-body">{{ news.contenido }}</p>
+
+        @if (tagLabels.length > 0) {
+        <div class="detail-section">
+          <h2>Etiquetas</h2>
+          <mat-chip-set aria-label="Etiquetas de la noticia">
+            @for (tag of tagLabels; track tag) {
+            <mat-chip>{{ tag }}</mat-chip>
+            }
+          </mat-chip-set>
+        </div>
+        }
+
+        <mat-divider></mat-divider>
+
+        <div class="detail-section editorial-card">
+          <h2>Información de la editorial</h2>
+          @if (editorialInfo) {
+          <dl class="editorial-facts">
+            <div>
+              <dt>Nombre de fantasía</dt>
+              <dd>{{ editorialInfo.nombreFantasia }}</dd>
+            </div>
+            <div>
+              <dt>Razón social</dt>
+              <dd>{{ editorialInfo.razonSocial }}</dd>
+            </div>
+            <div>
+              <dt>CUIL</dt>
+              <dd>{{ editorialInfo.cuil }}</dd>
+            </div>
+          </dl>
+          } @else {
+          <p class="muted-text">{{ editorialLabel }}</p>
+          }
+        </div>
+      </mat-card-content>
+    </mat-card>
+  </article>
+  }
+</section>

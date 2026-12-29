@@ -33,5 +33,9 @@ export interface NewsFilter {
   category?: string;
   editorial?: string;
   tag?: string;
+  categoryId?: string;
+  editorialId?: string;
+  tagId?: string;
+  categories?: string[];
   search?: string;
 }

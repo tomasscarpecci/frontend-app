@@ -1,0 +1,52 @@
+<section class="news-list-page">
+  <header class="page-header">
+    <div>
+      <h1>Noticias</h1>
+      <p class="page-subtitle">Explorá las publicaciones del portal, filtrá por tema o editorial y abrí la nota
+        completa.</p>
+    </div>
+
+    <div class="header-actions">
+      <a mat-stroked-button routerLink="/news/manage">
+        <mat-icon>edit_note</mat-icon>
+        Gestionar noticias
+      </a>
+      <button mat-stroked-button type="button" (click)="loadInitialData()" [disabled]="loading">
+        <mat-icon>refresh</mat-icon>
+        Actualizar
+      </button>
+    </div>
+  </header>
+
+  <app-filter-bar [categories]="categories" [editorials]="editorials" [tags]="tags" [initialFilter]="activeFilter"
+    (filterChange)="onFilterChange($event)" (clearFilters)="onClearFilters()"></app-filter-bar>
+
+  @if (loading) {
+  <mat-progress-bar mode="indeterminate" aria-label="Cargando noticias"></mat-progress-bar>
+  }
+
+  @if (loadError) {
+  <app-feedback-banner variant="error" [message]="loadError" retryLabel="Reintentar" [dismissible]="true"
+    (retry)="loadNews()" (dismiss)="loadError = null"></app-feedback-banner>
+  }
+
+  @if (!loading && !loadError && newsList.length === 0) {
+  <app-feedback-banner variant="empty"
+    [message]="hasActiveFilters ? 'No se encontraron noticias para los filtros aplicados.' : 'Todavía no hay noticias publicadas.'"
+    [detail]="hasActiveFilters ? 'Probá limpiar o cambiar los criterios de búsqueda.' : 'Podés publicar una nueva noticia desde Gestionar noticias.'"
+    [retryLabel]="hasActiveFilters ? 'Limpiar filtros' : undefined" [dismissible]="false"
+    (retry)="onClearFilters()"></app-feedback-banner>
+  }
+
+  @if (newsList.length > 0) {
+  <p class="results-count">
+    Mostrando {{ newsList.length }} {{ newsList.length === 1 ? 'noticia' : 'noticias' }}
+  </p>
+
+  <div class="cards-grid">
+    @for (item of newsList; track item.id) {
+    <app-news-card [news]="item" (selectNews)="onSelectNews($event)"></app-news-card>
+    }
+  </div>
+  }
+</section>
