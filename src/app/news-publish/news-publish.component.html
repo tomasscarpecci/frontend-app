@@ -1,0 +1,174 @@
+<section class="publish-page">
+  <header class="page-header">
+    <div>
+      <h1>Publicar noticia</h1>
+      <p class="page-subtitle">
+        Cargá una nota vinculada a su editorial, categoría y etiquetas para habilitarla en el portal y en el comparador.
+      </p>
+    </div>
+
+    <div class="header-actions">
+      <a mat-stroked-button routerLink="/news">
+        <mat-icon>arrow_back</mat-icon>
+        Volver a noticias
+      </a>
+      <a mat-stroked-button routerLink="/news/manage">
+        <mat-icon>edit_note</mat-icon>
+        Gestionar noticias
+      </a>
+    </div>
+  </header>
+
+  @if (loadingCatalogs) {
+  <mat-progress-bar mode="indeterminate" aria-label="Cargando catálogos de publicación"></mat-progress-bar>
+  }
+
+  @if (catalogError) {
+  <app-feedback-banner variant="error" [message]="catalogError" retryLabel="Reintentar" [dismissible]="false"
+    (retry)="loadCatalogs()"></app-feedback-banner>
+  }
+
+  @if (!loadingCatalogs && !catalogError && (editorials.length === 0 || categories.length === 0)) {
+  <app-feedback-banner variant="warning"
+    message="Necesitás al menos una editorial y una categoría cargadas para publicar."
+    detail="Crealas primero desde Editoriales o Categorías y volvé a actualizar." retryLabel="Recargar catálogos"
+    [dismissible]="false" (retry)="loadCatalogs()"></app-feedback-banner>
+  }
+
+  <mat-card appearance="outlined">
+    <mat-card-content>
+      <form class="publish-form" [formGroup]="publishForm" (ngSubmit)="publishNews()">
+        <div class="form-section">
+          <h2>1. Clasificación editorial</h2>
+          <div class="form-grid">
+            <mat-form-field appearance="outline" class="full-width">
+              <mat-label>Editorial</mat-label>
+              <mat-select formControlName="editorial" placeholder="Seleccioná una editorial">
+                @for (ed of editorials; track ed.id) {
+                <mat-option [value]="ed.id">{{ ed.nombreFantasia }}</mat-option>
+                }
+              </mat-select>
+              @if (publishForm.controls.editorial.hasError('required')) {
+              <mat-error>La editorial es obligatoria.</mat-error>
+              }
+            </mat-form-field>
+
+            <mat-form-field appearance="outline" class="full-width">
+              <mat-label>Categoría</mat-label>
+              <mat-select formControlName="category" placeholder="Seleccioná una categoría">
+                @for (cat of categories; track cat.id) {
+                <mat-option [value]="cat.id">{{ cat.name }}</mat-option>
+                }
+              </mat-select>
+              @if (publishForm.controls.category.hasError('required')) {
+              <mat-error>La categoría es obligatoria.</mat-error>
+              }
+            </mat-form-field>
+
+            <mat-form-field appearance="outline" class="full-width span-2">
+              <mat-label>Etiquetas existentes</mat-label>
+              <mat-select formControlName="tags" multiple>
+                @for (tag of tags; track tag.id) {
+                <mat-option [value]="tag.id">{{ tag.name }}</mat-option>
+                }
+              </mat-select>
+            </mat-form-field>
+          </div>
+
+          <div class="quick-tag-row">
+            <mat-form-field appearance="outline" class="quick-tag-field">
+              <mat-label>Nueva etiqueta rápida</mat-label>
+              <input matInput type="text" [formControl]="quickTagControl" maxlength="50"
+                placeholder="Ej. Inflación, Tecnología..." (keydown.enter)="onQuickTagEnter($event)" />
+              @if (quickTagControl.hasError('maxlength')) {
+              <mat-error>Máximo 50 caracteres.</mat-error>
+              }
+            </mat-form-field>
+
+            <button mat-stroked-button type="button" (click)="addQuickTag()"
+              [disabled]="creatingTag || !quickTagControl.value.trim()">
+              <mat-icon>new_label</mat-icon>
+              {{ creatingTag ? 'Agregando...' : 'Agregar etiqueta' }}
+            </button>
+          </div>
+
+          @if (selectedTags.length > 0) {
+          <mat-chip-set aria-label="Etiquetas seleccionadas">
+            @for (tag of selectedTags; track tag.id) {
+            <mat-chip-row (removed)="removeSelectedTag(tag.id)">
+              {{ tag.name }}
+              <button matChipRemove [attr.aria-label]="'Quitar ' + tag.name">
+                <mat-icon>cancel</mat-icon>
+              </button>
+            </mat-chip-row>
+            }
+          </mat-chip-set>
+          }
+        </div>
+
+        <div class="form-section">
+          <h2>2. Contenido de la noticia</h2>
+          <div class="form-grid">
+            <mat-form-field appearance="outline" class="full-width span-2">
+              <mat-label>Título</mat-label>
+              <input matInput type="text" formControlName="titulo" maxlength="200" />
+              <mat-hint align="end">{{ publishForm.controls.titulo.value.length }}/200</mat-hint>
+              @if (publishForm.controls.titulo.hasError('required')) {
+              <mat-error>El título es obligatorio.</mat-error>
+              }
+              @if (publishForm.controls.titulo.hasError('maxlength')) {
+              <mat-error>Máximo 200 caracteres.</mat-error>
+              }
+            </mat-form-field>
+
+            <mat-form-field appearance="outline" class="full-width">
+              <mat-label>Fecha de publicación</mat-label>
+              <input matInput type="date" formControlName="fechaPublicacion" />
+              @if (publishForm.controls.fechaPublicacion.hasError('required')) {
+              <mat-error>La fecha de publicación es obligatoria.</mat-error>
+              }
+            </mat-form-field>
+
+            <mat-form-field appearance="outline" class="full-width">
+              <mat-label>URL de imagen (opcional)</mat-label>
+              <input matInput type="url" formControlName="imagenUrl" placeholder="https://ejemplo.com/imagen.jpg"
+                (input)="onImagenUrlChange()" />
+              @if (publishForm.controls.imagenUrl.hasError('invalidUrl')) {
+              <mat-error>Ingresá una URL válida (http:// o https://).</mat-error>
+              }
+            </mat-form-field>
+
+            <mat-form-field appearance="outline" class="full-width span-2">
+              <mat-label>Resumen (opcional)</mat-label>
+              <textarea matInput rows="2" formControlName="resumen" maxlength="400"></textarea>
+              <mat-hint align="end">{{ publishForm.controls.resumen.value.length }}/400</mat-hint>
+            </mat-form-field>
+
+            <mat-form-field appearance="outline" class="full-width span-2">
+              <mat-label>Contenido</mat-label>
+              <textarea matInput rows="6" formControlName="contenido"></textarea>
+              @if (publishForm.controls.contenido.hasError('required')) {
+              <mat-error>El contenido es obligatorio.</mat-error>
+              }
+            </mat-form-field>
+          </div>
+
+          @if (canPreviewImage) {
+          <div class="image-preview">
+            <img [src]="publishForm.controls.imagenUrl.value.trim()" alt="Vista previa de portada"
+              (error)="onPreviewImageError()" />
+          </div>
+          }
+        </div>
+
+        <div class="form-actions">
+          <button mat-flat-button color="primary" type="submit"
+            [disabled]="publishing || loadingCatalogs || editorials.length === 0 || categories.length === 0">
+            <mat-icon>publish</mat-icon>
+            {{ publishing ? 'Publicando...' : 'Publicar noticia' }}
+          </button>
+        </div>
+      </form>
+    </mat-card-content>
+  </mat-card>
+</section>

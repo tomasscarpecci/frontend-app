@@ -29,6 +29,13 @@ export class HomeComponent {
       cta: 'Ir a Noticias'
     },
     {
+      title: 'Publicar noticia',
+      description: 'Flujo ágil editorial con etiquetas rápidas para alimentar el portal.',
+      route: '/news/publish',
+      icon: 'post_add',
+      cta: 'Publicar nota'
+    },
+    {
       title: 'Editoriales',
       description: 'Consultá y gestioná los medios y editoriales registrados.',
       route: '/editorial',

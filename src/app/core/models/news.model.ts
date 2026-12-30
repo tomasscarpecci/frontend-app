@@ -21,10 +21,11 @@ export interface CreateNewsDto {
   resumen?: string;
   imagenUrl?: string;
   fechaPublicacion: string | Date;
-  fechaCreacion: string | Date;
+  fechaCreacion?: string | Date;
   category?: string;
   editorial?: string;
   tags?: string[];
+  newTags?: string[];
 }
 
 export type UpdateNewsDto = Partial<CreateNewsDto>;

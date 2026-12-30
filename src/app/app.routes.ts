@@ -1,23 +1,51 @@
 ﻿import { Routes } from '@angular/router';
-import { HomeComponent } from './home/home.component';
-import { NewsComponent } from './news/news.component';
-import { NewsListComponent } from './news-list/news-list.component';
-import { NewsDetailComponent } from './news-detail/news-detail.component';
-import { EditorialsComponent } from './editorials/editorials.component';
-import { NewscategoriesComponent } from './newscategories/newscategories.component';
-import { UsersComponent } from './users/users.component';
-import { TagsComponent } from './tags/tags.component';
-import { ReadingListsComponent } from './reading-lists/reading-lists.component';
 
 export const routes: Routes = [
-  { path: '', component: HomeComponent, pathMatch: 'full' },
-  { path: 'editorial', component: EditorialsComponent },
-  { path: 'newscategories', component: NewscategoriesComponent },
-  { path: 'users', component: UsersComponent },
-  { path: 'news', component: NewsListComponent },
-  { path: 'news/manage', component: NewsComponent },
-  { path: 'news/:id', component: NewsDetailComponent },
-  { path: 'tags', component: TagsComponent },
-  { path: 'reading-lists', component: ReadingListsComponent },
-  { path: '**', redirectTo: '' }
+  {
+    path: '',
+    pathMatch: 'full',
+    loadComponent: () => import('./home/home.component').then((m) => m.HomeComponent),
+  },
+  {
+    path: 'editorial',
+    loadComponent: () =>
+      import('./editorials/editorials.component').then((m) => m.EditorialsComponent),
+  },
+  {
+    path: 'newscategories',
+    loadComponent: () =>
+      import('./newscategories/newscategories.component').then((m) => m.NewscategoriesComponent),
+  },
+  {
+    path: 'users',
+    loadComponent: () => import('./users/users.component').then((m) => m.UsersComponent),
+  },
+  {
+    path: 'news',
+    loadComponent: () => import('./news-list/news-list.component').then((m) => m.NewsListComponent),
+  },
+  {
+    path: 'news/publish',
+    loadComponent: () =>
+      import('./news-publish/news-publish.component').then((m) => m.NewsPublishComponent),
+  },
+  {
+    path: 'news/manage',
+    loadComponent: () => import('./news/news.component').then((m) => m.NewsComponent),
+  },
+  {
+    path: 'news/:id',
+    loadComponent: () =>
+      import('./news-detail/news-detail.component').then((m) => m.NewsDetailComponent),
+  },
+  {
+    path: 'tags',
+    loadComponent: () => import('./tags/tags.component').then((m) => m.TagsComponent),
+  },
+  {
+    path: 'reading-lists',
+    loadComponent: () =>
+      import('./reading-lists/reading-lists.component').then((m) => m.ReadingListsComponent),
+  },
+  { path: '**', redirectTo: '' },
 ];
