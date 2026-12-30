@@ -7,10 +7,21 @@ export const routes: Routes = [
     loadComponent: () => import('./home/home.component').then((m) => m.HomeComponent),
   },
   {
-    path: 'editorial',
+    path: 'editorials',
+    loadComponent: () =>
+      import('./editorials-list/editorials-list.component').then((m) => m.EditorialsListComponent),
+  },
+  {
+    path: 'editorials/manage',
     loadComponent: () =>
       import('./editorials/editorials.component').then((m) => m.EditorialsComponent),
   },
+  {
+    path: 'editorials/:id',
+    loadComponent: () =>
+      import('./editorial-detail/editorial-detail.component').then((m) => m.EditorialDetailComponent),
+  },
+  { path: 'editorial', pathMatch: 'full', redirectTo: 'editorials/manage' },
   {
     path: 'newscategories',
     loadComponent: () =>

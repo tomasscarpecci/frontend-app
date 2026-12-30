@@ -40,6 +40,17 @@ export class NewsService {
     return this.http.get<ApiResponse<News>>(`${this.baseUrl}/api/news/${id}`);
   }
 
+  getRelatedNews(id: string, limit?: number): Observable<ApiResponse<News[]>> {
+  let params = new HttpParams();
+  if (limit !== undefined) {
+    params = params.set('limit', String(limit));
+  }
+
+  return this.http.get<ApiResponse<News[]>>(`${this.baseUrl}/api/news/${id}/related`, {
+    params,
+  });
+  }
+
   createNew(newsData: CreateNewsDto): Observable<ApiResponse<News>> {
     return this.http.post<ApiResponse<News>>(`${this.baseUrl}/api/news`, newsData);
   }

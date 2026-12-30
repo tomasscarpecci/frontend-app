@@ -1,0 +1,86 @@
+<section class="editorials-list-page">
+  <header class="page-header">
+    <div>
+      <h1>Editoriales</h1>
+      <p class="page-subtitle">
+        Explorá los medios registrados, filtrá por nombre o razón social y consultá todas sus noticias publicadas.
+      </p>
+    </div>
+
+    <div class="header-actions">
+      <a mat-stroked-button routerLink="/editorials/manage">
+        <mat-icon>edit_note</mat-icon>
+        Gestionar editoriales
+      </a>
+      <button mat-stroked-button type="button" (click)="loadEditorials()" [disabled]="loading">
+        <mat-icon>refresh</mat-icon>
+        Actualizar
+      </button>
+    </div>
+  </header>
+
+  <mat-card class="search-card" appearance="outlined">
+    <mat-card-content class="search-bar">
+      <mat-form-field appearance="outline" class="search-field">
+        <mat-label>Buscar editorial</mat-label>
+        <mat-icon matPrefix>search</mat-icon>
+        <input matInput type="search" [formControl]="searchControl"
+          placeholder="Nombre de fantasía o razón social..." />
+      </mat-form-field>
+
+      @if (activeSearch) {
+      <button mat-stroked-button type="button" (click)="clearSearch()">
+        <mat-icon>clear</mat-icon>
+        Limpiar
+      </button>
+      }
+    </mat-card-content>
+  </mat-card>
+
+  @if (loading) {
+  <mat-progress-bar mode="indeterminate" aria-label="Cargando editoriales"></mat-progress-bar>
+  }
+
+  @if (loadError) {
+  <app-feedback-banner variant="error" [message]="loadError" retryLabel="Reintentar" [dismissible]="true"
+    (retry)="loadEditorials()" (dismiss)="loadError = null"></app-feedback-banner>
+  }
+
+  @if (!loading && !loadError && editorials.length === 0) {
+  <app-feedback-banner variant="empty"
+    [message]="activeSearch ? 'No se encontraron editoriales para esa búsqueda.' : 'Todavía no hay editoriales registradas.'"
+    [detail]="activeSearch ? 'Probá con otro nombre o limpiá el filtro.' : 'Podés registrar editoriales desde Gestionar editoriales.'"
+    [retryLabel]="activeSearch ? 'Limpiar búsqueda' : undefined" [dismissible]="false"
+    (retry)="clearSearch()"></app-feedback-banner>
+  }
+
+  @if (editorials.length > 0) {
+  <p class="results-count">
+    Mostrando {{ editorials.length }} {{ editorials.length === 1 ? 'editorial' : 'editoriales' }}
+  </p>
+
+  <div class="cards-grid">
+    @for (ed of editorials; track ed.id) {
+    <mat-card class="editorial-item-card" appearance="outlined" tabindex="0" (click)="openEditorial(ed)"
+      (keydown.enter)="openEditorial(ed)">
+      <mat-card-header>
+        <mat-icon mat-card-avatar class="item-icon" aria-hidden="true">apartment</mat-icon>
+        <mat-card-title>{{ ed.nombreFantasia }}</mat-card-title>
+        <mat-card-subtitle>{{ ed.razonSocial }}</mat-card-subtitle>
+      </mat-card-header>
+      <mat-card-content>
+        <p class="meta-line">CUIL: {{ ed.cuil }}</p>
+        <p class="meta-line">
+          {{ getNewsCount(ed) }} {{ getNewsCount(ed) === 1 ? 'noticia publicada' : 'noticias publicadas' }}
+        </p>
+      </mat-card-content>
+      <mat-card-actions>
+        <a mat-flat-button color="primary" [routerLink]="['/editorials', ed.id]" (click)="$event.stopPropagation()">
+          Ver noticias de la editorial
+        </a>
+      </mat-card-actions>
+    </mat-card>
+    }
+  </div>
+  }
+</section>

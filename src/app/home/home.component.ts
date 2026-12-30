@@ -38,7 +38,7 @@ export class HomeComponent {
     {
       title: 'Editoriales',
       description: 'Consultá y gestioná los medios y editoriales registrados.',
-      route: '/editorial',
+      route: '/editorials',
       icon: 'apartment',
       cta: 'Ir a Editoriales'
     },

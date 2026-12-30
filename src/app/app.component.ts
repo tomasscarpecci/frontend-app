@@ -35,7 +35,7 @@ export class AppComponent {
   readonly navLinks: NavLink[] = [
     { label: 'Inicio', route: '/', icon: 'home', exact: true },
     { label: 'Noticias', route: '/news', icon: 'newspaper', exact: false },
-    { label: 'Editoriales', route: '/editorial', icon: 'apartment', exact: false },
+    { label: 'Editoriales', route: '/editorials', icon: 'apartment', exact: false },
     { label: 'Etiquetas', route: '/tags', icon: 'label', exact: false },
     { label: 'Listas', route: '/reading-lists', icon: 'bookmarks', exact: false },
     { label: 'Categorías', route: '/newscategories', icon: 'category', exact: false },
