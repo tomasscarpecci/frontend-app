@@ -1,15 +1,18 @@
 .news-detail-page {
   display: flex;
   flex-direction: column;
-  gap: 1rem;
-  max-width: 900px;
+  gap: 1.25rem;
+  max-width: 1120px;
   margin: 0 auto;
 }
 
-.detail-nav {
+.detail-nav,
+.editorial-header,
+.compare-actions {
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
+  align-items: center;
   gap: 0.5rem;
 }
 
@@ -95,16 +98,21 @@ mat-card-subtitle {
   overflow-wrap: anywhere;
 }
 
-.detail-body {
+.detail-body,
+.compare-excerpt {
   margin: 0;
-  line-height: 1.65;
-  white-space: pre-line;
+  line-height: 1.6;
   overflow-wrap: anywhere;
 }
 
-.detail-section h2 {
-  margin: 0 0 0.5rem;
-  font-size: 1rem;
+.detail-body {
+  white-space: pre-line;
+}
+
+.detail-section h2,
+.compare-header h2 {
+  margin: 0 0 0.35rem;
+  font-size: 1.05rem;
   font-weight: 500;
   color: #263238;
 }
@@ -132,8 +140,47 @@ mat-card-subtitle {
   color: #607d8b;
 }
 
+.compare-section {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+}
+
+.comparison-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+  align-items: stretch;
+}
+
+.comparison-card,
+.tab-compare-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.comparison-card-current {
+  border-color: #1976d2;
+  background-color: #fafdff;
+}
+
+.tab-compare-card {
+  margin-top: 0.75rem;
+}
+
+.compare-excerpt {
+  margin-bottom: 0.75rem;
+}
+
 @media (min-width: 768px) {
   .editorial-facts {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1200px) {
+  .comparison-grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }

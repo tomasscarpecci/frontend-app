@@ -1,0 +1,72 @@
+<section class="editorial-detail-page">
+  <nav class="detail-nav" aria-label="Navegación de editorial">
+    <a mat-stroked-button routerLink="/editorials">
+      <mat-icon>arrow_back</mat-icon>
+      Volver a editoriales
+    </a>
+
+    <div class="nav-actions">
+      <a mat-flat-button color="primary" routerLink="/news/publish">
+        <mat-icon>publish</mat-icon>
+        Publicar noticia
+      </a>
+      <a mat-stroked-button routerLink="/editorials/manage">
+        <mat-icon>edit_note</mat-icon>
+        Gestionar editoriales
+      </a>
+    </div>
+  </nav>
+
+  @if (loading) {
+  <mat-progress-bar mode="indeterminate" aria-label="Cargando detalle de editorial"></mat-progress-bar>
+  }
+
+  @if (loadError) {
+  <app-feedback-banner variant="error" [message]="loadError" [retryLabel]="currentId ? 'Reintentar' : undefined"
+    [dismissible]="false" (retry)="loadEditorialDetail()"></app-feedback-banner>
+  }
+
+  @if (!loading && !loadError && editorial) {
+  <mat-card class="editorial-profile-card" appearance="outlined">
+    <mat-card-header>
+      <mat-icon mat-card-avatar class="profile-icon" aria-hidden="true">apartment</mat-icon>
+      <mat-card-title>
+        <h1>{{ editorial.nombreFantasia }}</h1>
+      </mat-card-title>
+      <mat-card-subtitle>{{ editorial.razonSocial }}</mat-card-subtitle>
+    </mat-card-header>
+    <mat-card-content>
+      <dl class="editorial-facts">
+        <div>
+          <dt>Razón social</dt>
+          <dd>{{ editorial.razonSocial }}</dd>
+        </div>
+        <div>
+          <dt>CUIL</dt>
+          <dd>{{ editorial.cuil }}</dd>
+        </div>
+        <div>
+          <dt>Noticias publicadas</dt>
+          <dd>{{ editorialNews.length }}</dd>
+        </div>
+      </dl>
+    </mat-card-content>
+  </mat-card>
+
+  <section class="editorial-news-section" aria-labelledby="editorial-news-heading">
+    <h2 id="editorial-news-heading">Noticias de {{ editorial.nombreFantasia }}</h2>
+
+    @if (editorialNews.length === 0) {
+    <app-feedback-banner variant="empty" message="Esta editorial todavía no tiene noticias publicadas."
+      detail="Podés publicar una nota seleccionando esta editorial desde Publicar noticia."
+      [dismissible]="false"></app-feedback-banner>
+    } @else {
+    <div class="cards-grid">
+      @for (item of editorialNews; track item.id) {
+      <app-news-card [news]="item" (selectNews)="onSelectNews($event)"></app-news-card>
+      }
+    </div>
+    }
+  </section>
+  }
+</section>

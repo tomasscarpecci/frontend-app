@@ -70,7 +70,16 @@
         <mat-divider></mat-divider>
 
         <div class="detail-section editorial-card">
-          <h2>Información de la editorial</h2>
+          <div class="editorial-header">
+            <h2>Información de la editorial</h2>
+            @if (editorialInfo) {
+            <a mat-stroked-button [routerLink]="['/editorials', editorialInfo.id]">
+              <mat-icon>apartment</mat-icon>
+              Ver editorial y sus noticias
+            </a>
+            }
+          </div>
+
           @if (editorialInfo) {
           <dl class="editorial-facts">
             <div>
@@ -93,5 +102,146 @@
       </mat-card-content>
     </mat-card>
   </article>
+
+  <section class="compare-section" aria-labelledby="compare-heading">
+    <div class="compare-header">
+      <div>
+        <h2 id="compare-heading">Otras miradas / Comparar editoriales</h2>
+        <p class="muted-text">Notas de otras editoriales sobre el mismo tema detectadas automáticamente.</p>
+      </div>
+    </div>
+
+    @if (relatedLoading) {
+    <mat-progress-bar mode="indeterminate" aria-label="Buscando perspectivas de otras editoriales"></mat-progress-bar>
+    }
+
+    @if (relatedError) {
+    <app-feedback-banner variant="error" [message]="relatedError" retryLabel="Reintentar" [dismissible]="false"
+      (retry)="loadRelatedNews()"></app-feedback-banner>
+    }
+
+    @if (!relatedLoading && !relatedError && relatedNews.length === 0) {
+    <app-feedback-banner variant="empty" message="Todavía no hay notas de otras editoriales sobre este tema."
+      detail="Cuando otra editorial publique una noticia con temática, etiquetas o palabras clave similares, aparecerá aquí para comparar."
+      [dismissible]="false"></app-feedback-banner>
+    }
+
+    @if (!relatedLoading && !relatedError && relatedNews.length > 0) {
+    @if (isDesktopView) {
+    <div class="comparison-grid">
+      <mat-card class="comparison-card comparison-card-current" appearance="outlined">
+        <mat-card-header>
+          <div class="meta-top">
+            <span class="editorial-badge">{{ editorialLabel }}</span>
+            <span class="category-badge">Nota actual</span>
+          </div>
+          <mat-card-title>{{ news.titulo }}</mat-card-title>
+          <mat-card-subtitle>
+            {{ categoryLabel }} · {{ news.fechaPublicacion | date: 'dd/MM/yyyy' }}
+          </mat-card-subtitle>
+        </mat-card-header>
+        <mat-card-content>
+          <p class="compare-excerpt">{{ getExcerpt(news) }}</p>
+          @if (tagLabels.length > 0) {
+          <mat-chip-set aria-label="Etiquetas nota actual">
+            @for (tag of tagLabels; track tag) {
+            <mat-chip>{{ tag }}</mat-chip>
+            }
+          </mat-chip-set>
+          }
+        </mat-card-content>
+      </mat-card>
+
+      @for (item of relatedNews; track item.id) {
+      <mat-card class="comparison-card" appearance="outlined">
+        <mat-card-header>
+          <div class="meta-top">
+            <span class="editorial-badge">
+              <mat-icon aria-hidden="true">newspaper</mat-icon>
+              {{ resolveEditorialLabel(item) }}
+            </span>
+            <span class="category-badge">{{ resolveCategoryLabel(item) }}</span>
+          </div>
+          <mat-card-title>{{ item.titulo }}</mat-card-title>
+          <mat-card-subtitle>{{ item.fechaPublicacion | date: 'dd/MM/yyyy' }}</mat-card-subtitle>
+        </mat-card-header>
+        <mat-card-content>
+          <p class="compare-excerpt">{{ getExcerpt(item) }}</p>
+          @if (resolveTagLabels(item).length > 0) {
+          <mat-chip-set aria-label="Etiquetas de nota relacionada">
+            @for (tag of resolveTagLabels(item); track tag) {
+            <mat-chip>{{ tag }}</mat-chip>
+            }
+          </mat-chip-set>
+          }
+        </mat-card-content>
+        <mat-card-actions class="compare-actions">
+          <a mat-flat-button color="primary" [routerLink]="['/news', item.id]">Leer nota</a>
+          @if (resolveEditorialId(item); as relatedEdId) {
+          <a mat-button [routerLink]="['/editorials', relatedEdId]">Ver editorial</a>
+          }
+        </mat-card-actions>
+      </mat-card>
+      }
+    </div>
+    } @else {
+    <mat-tab-group dynamicHeight animationDuration="150ms">
+      <mat-tab [label]="'Actual · ' + editorialLabel">
+        <mat-card class="tab-compare-card" appearance="outlined">
+          <mat-card-header>
+            <div class="meta-top">
+              <span class="editorial-badge">{{ editorialLabel }}</span>
+              <span class="category-badge">{{ categoryLabel }}</span>
+            </div>
+            <mat-card-title>{{ news.titulo }}</mat-card-title>
+            <mat-card-subtitle>{{ news.fechaPublicacion | date: 'dd/MM/yyyy' }}</mat-card-subtitle>
+          </mat-card-header>
+          <mat-card-content>
+            <p class="compare-excerpt">{{ getExcerpt(news) }}</p>
+            @if (tagLabels.length > 0) {
+            <mat-chip-set>
+              @for (tag of tagLabels; track tag) {
+              <mat-chip>{{ tag }}</mat-chip>
+              }
+            </mat-chip-set>
+            }
+          </mat-card-content>
+        </mat-card>
+      </mat-tab>
+
+      @for (item of relatedNews; track item.id) {
+      <mat-tab [label]="resolveEditorialLabel(item)">
+        <mat-card class="tab-compare-card" appearance="outlined">
+          <mat-card-header>
+            <div class="meta-top">
+              <span class="editorial-badge">{{ resolveEditorialLabel(item) }}</span>
+              <span class="category-badge">{{ resolveCategoryLabel(item) }}</span>
+            </div>
+            <mat-card-title>{{ item.titulo }}</mat-card-title>
+            <mat-card-subtitle>{{ item.fechaPublicacion | date: 'dd/MM/yyyy' }}</mat-card-subtitle>
+          </mat-card-header>
+          <mat-card-content>
+            <p class="compare-excerpt">{{ getExcerpt(item) }}</p>
+            @if (resolveTagLabels(item).length > 0) {
+            <mat-chip-set>
+              @for (tag of resolveTagLabels(item); track tag) {
+              <mat-chip>{{ tag }}</mat-chip>
+              }
+            </mat-chip-set>
+            }
+          </mat-card-content>
+          <mat-card-actions class="compare-actions">
+            <a mat-flat-button color="primary" [routerLink]="['/news', item.id]">Leer nota</a>
+            @if (resolveEditorialId(item); as relatedEdId) {
+            <a mat-button [routerLink]="['/editorials', relatedEdId]">Ver editorial</a>
+            }
+          </mat-card-actions>
+        </mat-card>
+      </mat-tab>
+      }
+    </mat-tab-group>
+    }
+    }
+  </section>
   }
 </section>
